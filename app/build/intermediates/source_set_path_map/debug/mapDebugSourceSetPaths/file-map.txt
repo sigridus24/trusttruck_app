@@ -1,0 +1,60 @@
+com.valentinesgarage-jetified-material-ripple-release-0 C:\Users\raini\.gradle\caches\transforms-4\03cf8c3c5cc8a2985e854350fd46ab7c\transformed\jetified-material-ripple-release\res
+com.valentinesgarage-jetified-animation-release-1 C:\Users\raini\.gradle\caches\transforms-4\045cff17152adee7b9cc66bcdbcfe00f\transformed\jetified-animation-release\res
+com.valentinesgarage-navigation-runtime-2.7.6-2 C:\Users\raini\.gradle\caches\transforms-4\080038fc858046a60bb2abcea13d9f48\transformed\navigation-runtime-2.7.6\res
+com.valentinesgarage-jetified-navigation-compose-2.7.6-3 C:\Users\raini\.gradle\caches\transforms-4\08756af8a78871d0a5568e7a66e1cd89\transformed\jetified-navigation-compose-2.7.6\res
+com.valentinesgarage-jetified-ui-graphics-release-4 C:\Users\raini\.gradle\caches\transforms-4\0b74afe4092a247f4dc1fd474915ca39\transformed\jetified-ui-graphics-release\res
+com.valentinesgarage-jetified-ui-tooling-preview-release-5 C:\Users\raini\.gradle\caches\transforms-4\0fb1151f71536940070d7d06c36bdac7\transformed\jetified-ui-tooling-preview-release\res
+com.valentinesgarage-jetified-ui-release-6 C:\Users\raini\.gradle\caches\transforms-4\1026dccc528bc49fbc404a6bf7d4d16d\transformed\jetified-ui-release\res
+com.valentinesgarage-jetified-lifecycle-viewmodel-compose-2.7.0-7 C:\Users\raini\.gradle\caches\transforms-4\1cd8786bc78085380a45a9dfbd83b5aa\transformed\jetified-lifecycle-viewmodel-compose-2.7.0\res
+com.valentinesgarage-core-runtime-2.2.0-8 C:\Users\raini\.gradle\caches\transforms-4\1def81cc26064ef10174e7e4581bb882\transformed\core-runtime-2.2.0\res
+com.valentinesgarage-browser-1.4.0-9 C:\Users\raini\.gradle\caches\transforms-4\20488eb259d3839d08b13eca4eb50678\transformed\browser-1.4.0\res
+com.valentinesgarage-jetified-activity-1.8.2-10 C:\Users\raini\.gradle\caches\transforms-4\267831a7cbd476e816052cd417ea497b\transformed\jetified-activity-1.8.2\res
+com.valentinesgarage-jetified-savedstate-1.2.1-11 C:\Users\raini\.gradle\caches\transforms-4\270fcbd304496afe8343c77b1822011e\transformed\jetified-savedstate-1.2.1\res
+com.valentinesgarage-jetified-emoji2-views-helper-1.4.0-12 C:\Users\raini\.gradle\caches\transforms-4\28297bcfc148bc4056551c12053a949b\transformed\jetified-emoji2-views-helper-1.4.0\res
+com.valentinesgarage-jetified-annotation-experimental-1.3.0-13 C:\Users\raini\.gradle\caches\transforms-4\3214e58f95970824879c0171db4a19cd\transformed\jetified-annotation-experimental-1.3.0\res
+com.valentinesgarage-jetified-core-ktx-1.12.0-14 C:\Users\raini\.gradle\caches\transforms-4\3736690d4c7046be5f086bded8037aa7\transformed\jetified-core-ktx-1.12.0\res
+com.valentinesgarage-lifecycle-livedata-2.7.0-15 C:\Users\raini\.gradle\caches\transforms-4\398bdba3858cf6bca740fefdc2ca818a\transformed\lifecycle-livedata-2.7.0\res
+com.valentinesgarage-jetified-play-services-base-18.0.1-16 C:\Users\raini\.gradle\caches\transforms-4\3f5e0c80fda2b44e4968fa570d552c2f\transformed\jetified-play-services-base-18.0.1\res
+com.valentinesgarage-jetified-lifecycle-process-2.7.0-17 C:\Users\raini\.gradle\caches\transforms-4\44d3a340ba2c8f43430b6a5c25b0aab3\transformed\jetified-lifecycle-process-2.7.0\res
+com.valentinesgarage-jetified-profileinstaller-1.3.0-18 C:\Users\raini\.gradle\caches\transforms-4\4594ce4fe5a661921d111ba30dba4abe\transformed\jetified-profileinstaller-1.3.0\res
+com.valentinesgarage-jetified-material3-1.1.2-19 C:\Users\raini\.gradle\caches\transforms-4\467039cd12f8ae08ae0a34228aeeb257\transformed\jetified-material3-1.1.2\res
+com.valentinesgarage-jetified-savedstate-ktx-1.2.1-20 C:\Users\raini\.gradle\caches\transforms-4\4f34eaa0229ce61b381273b5e841a417\transformed\jetified-savedstate-ktx-1.2.1\res
+com.valentinesgarage-jetified-runtime-saveable-release-21 C:\Users\raini\.gradle\caches\transforms-4\57c654b4952fc29eb742e7f6006171d6\transformed\jetified-runtime-saveable-release\res
+com.valentinesgarage-jetified-lifecycle-livedata-core-ktx-2.7.0-22 C:\Users\raini\.gradle\caches\transforms-4\634be7f2ebf492374c3aa40d51ff496c\transformed\jetified-lifecycle-livedata-core-ktx-2.7.0\res
+com.valentinesgarage-jetified-ui-unit-release-23 C:\Users\raini\.gradle\caches\transforms-4\718785a825565fcf4ea56627ca7f7dc6\transformed\jetified-ui-unit-release\res
+com.valentinesgarage-jetified-foundation-release-24 C:\Users\raini\.gradle\caches\transforms-4\7abc5d36afd59e90c977312c2183eb91\transformed\jetified-foundation-release\res
+com.valentinesgarage-jetified-play-services-basement-18.1.0-25 C:\Users\raini\.gradle\caches\transforms-4\7bcd74acb5192412fb31bbded4321b54\transformed\jetified-play-services-basement-18.1.0\res
+com.valentinesgarage-navigation-common-ktx-2.7.6-26 C:\Users\raini\.gradle\caches\transforms-4\82e7a5f15a7f5bc2fc9d21c555a68cce\transformed\navigation-common-ktx-2.7.6\res
+com.valentinesgarage-navigation-common-2.7.6-27 C:\Users\raini\.gradle\caches\transforms-4\841a61143fb8f3ebe26b61a0162f9831\transformed\navigation-common-2.7.6\res
+com.valentinesgarage-navigation-runtime-ktx-2.7.6-28 C:\Users\raini\.gradle\caches\transforms-4\8729802f03d7790aca3cdafe6ca7e945\transformed\navigation-runtime-ktx-2.7.6\res
+com.valentinesgarage-jetified-appcompat-resources-1.6.1-29 C:\Users\raini\.gradle\caches\transforms-4\890b7f9b76297abddd0d6d23788396a8\transformed\jetified-appcompat-resources-1.6.1\res
+com.valentinesgarage-jetified-lifecycle-viewmodel-savedstate-2.7.0-30 C:\Users\raini\.gradle\caches\transforms-4\8f88d52c295c89072d10dbfd47c47d99\transformed\jetified-lifecycle-viewmodel-savedstate-2.7.0\res
+com.valentinesgarage-jetified-lifecycle-runtime-ktx-2.7.0-31 C:\Users\raini\.gradle\caches\transforms-4\92d75c19a93ef8a37e45c636be39ad52\transformed\jetified-lifecycle-runtime-ktx-2.7.0\res
+com.valentinesgarage-jetified-startup-runtime-1.1.1-32 C:\Users\raini\.gradle\caches\transforms-4\9e977240d037d5d8656baa487377b450\transformed\jetified-startup-runtime-1.1.1\res
+com.valentinesgarage-jetified-activity-compose-1.8.2-33 C:\Users\raini\.gradle\caches\transforms-4\a17afa4cfa3c1d94e8f60ae4f790a8a2\transformed\jetified-activity-compose-1.8.2\res
+com.valentinesgarage-jetified-foundation-layout-release-34 C:\Users\raini\.gradle\caches\transforms-4\a7f123c032a70a24bee7896377bac042\transformed\jetified-foundation-layout-release\res
+com.valentinesgarage-jetified-animation-core-release-35 C:\Users\raini\.gradle\caches\transforms-4\aa4cb767b7ddaaa5a3a650bf625047af\transformed\jetified-animation-core-release\res
+com.valentinesgarage-jetified-ui-geometry-release-36 C:\Users\raini\.gradle\caches\transforms-4\aa7609cf977880f035c706089cf2f8de\transformed\jetified-ui-geometry-release\res
+com.valentinesgarage-jetified-runtime-release-37 C:\Users\raini\.gradle\caches\transforms-4\abc49d087b59314f2e4c68536ee701d6\transformed\jetified-runtime-release\res
+com.valentinesgarage-jetified-emoji2-1.4.0-38 C:\Users\raini\.gradle\caches\transforms-4\b4111831952b48bd5af29a2758ddd4fb\transformed\jetified-emoji2-1.4.0\res
+com.valentinesgarage-jetified-lifecycle-viewmodel-ktx-2.7.0-39 C:\Users\raini\.gradle\caches\transforms-4\b54c372b0ea7130613074cf4dc8850c5\transformed\jetified-lifecycle-viewmodel-ktx-2.7.0\res
+com.valentinesgarage-lifecycle-livedata-core-2.7.0-40 C:\Users\raini\.gradle\caches\transforms-4\c5d432224da5dab31e87d11d1965015a\transformed\lifecycle-livedata-core-2.7.0\res
+com.valentinesgarage-jetified-ui-text-release-41 C:\Users\raini\.gradle\caches\transforms-4\c6111b7dfa5190af2982824e76c56dfc\transformed\jetified-ui-text-release\res
+com.valentinesgarage-appcompat-1.6.1-42 C:\Users\raini\.gradle\caches\transforms-4\c6e685a361dfa15c8a6d8120cfacf891\transformed\appcompat-1.6.1\res
+com.valentinesgarage-fragment-1.3.6-43 C:\Users\raini\.gradle\caches\transforms-4\c99127d3a7d6294ba714c755dfa4c2f9\transformed\fragment-1.3.6\res
+com.valentinesgarage-jetified-material-icons-extended-release-44 C:\Users\raini\.gradle\caches\transforms-4\ca324cd9438fc59828abf8a0eeb8f952\transformed\jetified-material-icons-extended-release\res
+com.valentinesgarage-core-1.12.0-45 C:\Users\raini\.gradle\caches\transforms-4\ce7d8c44f378079b1b8802d53ff6d79f\transformed\core-1.12.0\res
+com.valentinesgarage-jetified-firebase-common-20.4.2-46 C:\Users\raini\.gradle\caches\transforms-4\d50ff6fabdd011029955c29fe979fe54\transformed\jetified-firebase-common-20.4.2\res
+com.valentinesgarage-lifecycle-runtime-2.7.0-47 C:\Users\raini\.gradle\caches\transforms-4\dcc8b1216f3bb39feea5fce0b521cb39\transformed\lifecycle-runtime-2.7.0\res
+com.valentinesgarage-jetified-material-icons-core-release-48 C:\Users\raini\.gradle\caches\transforms-4\e183d3bf5955e01fcb8c223e99e768df\transformed\jetified-material-icons-core-release\res
+com.valentinesgarage-jetified-activity-ktx-1.8.2-49 C:\Users\raini\.gradle\caches\transforms-4\f01e0be6c642d8cc5e9a756c300be438\transformed\jetified-activity-ktx-1.8.2\res
+com.valentinesgarage-jetified-ui-util-release-50 C:\Users\raini\.gradle\caches\transforms-4\f1383cc2ca4355c7736b84646644489f\transformed\jetified-ui-util-release\res
+com.valentinesgarage-lifecycle-viewmodel-2.7.0-51 C:\Users\raini\.gradle\caches\transforms-4\fb7961c2f50472d8fafbac777621f0fc\transformed\lifecycle-viewmodel-2.7.0\res
+com.valentinesgarage-jetified-customview-poolingcontainer-1.0.0-52 C:\Users\raini\.gradle\caches\transforms-4\fef934c847f6b2dd8a9de4502c9baab3\transformed\jetified-customview-poolingcontainer-1.0.0\res
+com.valentinesgarage-res-53 E:\map project\trusttruck_app\app\build\generated\res\processDebugGoogleServices
+com.valentinesgarage-resValues-54 E:\map project\trusttruck_app\app\build\generated\res\resValues\debug
+com.valentinesgarage-packageDebugResources-55 E:\map project\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.valentinesgarage-packageDebugResources-56 E:\map project\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.valentinesgarage-debug-57 E:\map project\trusttruck_app\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.valentinesgarage-debug-58 E:\map project\trusttruck_app\app\src\debug\res
+com.valentinesgarage-main-59 E:\map project\trusttruck_app\app\src\main\res
