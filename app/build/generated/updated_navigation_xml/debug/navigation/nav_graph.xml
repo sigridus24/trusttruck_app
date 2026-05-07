@@ -1,0 +1,41 @@
+<navigation
+xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools"
+android:id="@+id/nav_graph"
+app:startDestination="@id/dashboardFragment" >
+<fragment
+    android:id="@+id/dashboardFragment"
+    android:name="com.valentinesgarage.ui.dashboard.DashboardFragment"
+    android:label="Dashboard" >
+
+    <action
+        android:id="@+id/action_dashboard_to_checkIn"
+        app:destination="@id/checkInFragment" />
+    <action
+        android:id="@+id/action_dashboard_to_service"
+        app:destination="@id/serviceFragment" />
+
+</fragment>
+<fragment
+    android:id="@+id/checkInFragment"
+    android:name="com.valentinesgarage.ui.checkin.CheckInFragment"
+    android:label="Check-In Truck" />
+<fragment
+    android:id="@+id/serviceFragment"
+    android:name="com.valentinesgarage.ui.service.ServiceFragment"
+    android:label="Service Tasks" >
+
+    <argument
+        android:name="checkInId"
+        app:argType="string" />
+    <argument
+        android:name="truckPlate"
+        app:argType="string" />
+
+</fragment>
+<fragment
+    android:id="@+id/reportsFragment"
+    android:name="com.valentinesgarage.ui.reports.ReportsFragment"
+    android:label="Reports" />
+</navigation>
