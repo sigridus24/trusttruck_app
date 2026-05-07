@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1A4FA0</color>
+    <color name="primary_dark">#12357A</color>
+    <color name="accent">#FF6D00</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="status_pending">#FF9800</color>
+    <color name="status_completed">#4CAF50</color>
+</resources>
