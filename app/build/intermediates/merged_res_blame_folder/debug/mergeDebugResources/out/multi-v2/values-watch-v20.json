@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage-mergeDebugResources-72:/values-watch-v20/values-watch-v20.xml",
+            "outputFile": "com.valentinesgarage.app-mergeDebugResources-72:/values-watch-v20/values-watch-v20.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\0928f0739210950bafc8136bc19d4256\\transformed\\appcompat-1.6.1\\res\\values-watch-v20\\values-watch-v20.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\78ab5d396440df1431b1fbdfe95cf424\\transformed\\appcompat-1.6.1\\res\\values-watch-v20\\values-watch-v20.xml",
                     "from": {
                         "startLines": "2,5,8",
                         "startColumns": "4,4,4",

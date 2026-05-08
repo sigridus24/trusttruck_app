@@ -18,12 +18,15 @@ class TaskAdapter(
         RecyclerView.ViewHolder(b.root) {
         fun bind(task: ServiceTask) {
             b.tvTaskName.text = task.taskName
+            
+            // Clear listener before setting checked state to avoid unwanted callbacks during rebinding
+            b.cbCompleted.setOnCheckedChangeListener(null)
             b.cbCompleted.isChecked = task.isCompleted
+            
             b.etNote.setText(task.notes)
             b.tvCompletedBy.text = if (task.isCompleted)
                 "Done by: ${task.completedByName}" else ""
  
-            b.cbCompleted.setOnCheckedChangeListener(null)
             b.cbCompleted.setOnCheckedChangeListener { _, checked ->
                 val updated = task.copy(
                     isCompleted = checked,

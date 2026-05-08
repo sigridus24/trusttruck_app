@@ -1,16 +1,18 @@
 package com.valentinesgarage.data.model
  
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.PropertyName
  
 data class ServiceTask(
-    val id: String = "",
-    val checkInId: String = "",
-    val taskName: String = "",
-    val isCompleted: Boolean = false,
-    val notes: String = "",
-    val completedBy: String = "",     // mechanic uid
-    val completedByName: String = "", // mechanic display name
-    val completedAt: Timestamp? = null
+    var id: String = "",
+    var checkInId: String = "",
+    var taskName: String = "",
+    @get:PropertyName("isCompleted") @set:PropertyName("isCompleted")
+    var isCompleted: Boolean = false,
+    var notes: String = "",
+    var completedBy: String = "",     // mechanic uid
+    var completedByName: String = "", // mechanic display name
+    var completedAt: Timestamp? = null
 )
  
 // Default tasks for every truck service

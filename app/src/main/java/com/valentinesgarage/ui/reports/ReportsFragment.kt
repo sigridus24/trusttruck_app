@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.valentinesgarage.data.model.ServiceTask
+import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.databinding.FragmentReportsBinding
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
@@ -35,7 +37,7 @@ class ReportsFragment : Fragment() {
         }
     }
  
-    private fun buildReport(data: Pair<List<com.valentinesgarage.data.model.TruckCheckIn>, List<com.valentinesgarage.data.model.ServiceTask>>) {
+    private fun buildReport(data: Pair<List<TruckCheckIn>, List<ServiceTask>>) {
         val (checkIns, tasks) = data
         val sdf = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault())
         val sb = StringBuilder()
