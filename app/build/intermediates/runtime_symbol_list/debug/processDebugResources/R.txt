@@ -3853,7 +3853,9 @@ int string abc_searchview_description_voice 0x7f120017
 int string abc_shareactionprovider_share_with 0x7f120018
 int string abc_shareactionprovider_share_with_application 0x7f120019
 int string abc_toolbar_collapse_description 0x7f12001a
+int string action_logout 0x7f120111
 int string androidx_startup 0x7f12001b
+int string app_name 0x7f120112
 int string appbar_scrolling_view_behavior 0x7f12001c
 int string bottom_sheet_behavior 0x7f12001d
 int string bottomsheet_action_collapse 0x7f12001e
@@ -4097,6 +4099,9 @@ int string status_bar_notification_info_overflow 0x7f12010b
 int string switch_role 0x7f12010c
 int string tab 0x7f12010d
 int string template_percent 0x7f12010e
+int string title_checkin 0x7f120113
+int string title_dashboard 0x7f120114
+int string title_reports 0x7f120115
 int string tooltip_description 0x7f12010f
 int string tooltip_label 0x7f120110
 int style AlertDialog_AppCompat 0x7f130000
@@ -4727,6 +4732,7 @@ int style Theme_MaterialComponents_Light_NoActionBar 0x7f130270
 int style Theme_MaterialComponents_Light_NoActionBar_Bridge 0x7f130271
 int style Theme_MaterialComponents_NoActionBar 0x7f130272
 int style Theme_MaterialComponents_NoActionBar_Bridge 0x7f130273
+int style Theme_ValentinesGarage 0x7f13045f
 int style ThemeOverlay_AppCompat 0x7f130274
 int style ThemeOverlay_AppCompat_ActionBar 0x7f130275
 int style ThemeOverlay_AppCompat_Dark 0x7f130276

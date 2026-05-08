@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Valentine\'s Garage</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_checkin">Check-In</string>
+    <string name="title_reports">Reports</string>
+    <string name="action_logout">Logout</string>
+</resources>

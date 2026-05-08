@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage-mergeDebugResources-72:/values-or/values-or.xml",
+            "outputFile": "com.valentinesgarage.app-mergeDebugResources-72:/values-or/values-or.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\0ca22c51f1df8b0c5b73dd70c17c8e06\\transformed\\material-1.11.0\\res\\values-or\\values-or.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\91c2052248d3191098b8c9405bb8f9f2\\transformed\\material-1.11.0\\res\\values-or\\values-or.xml",
                     "from": {
                         "startLines": "2,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -23,24 +23,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\bd881ab309be0c7c10aa038d568dc795\\transformed\\browser-1.4.0\\res\\values-or\\values-or.xml",
-                    "from": {
-                        "startLines": "2,3,4,5",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "55,165,270,383",
-                        "endColumns": "109,104,112,108",
-                        "endOffsets": "160,265,378,487"
-                    },
-                    "to": {
-                        "startLines": "68,74,75,76",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "6970,7512,7617,7730",
-                        "endColumns": "109,104,112,108",
-                        "endOffsets": "7075,7612,7725,7834"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\07a605e6de3d87cf91c0c4680da10a5e\\transformed\\jetified-play-services-base-18.0.1\\res\\values-or\\values.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\772eed7336376b93840100a0faf6f41f\\transformed\\jetified-play-services-base-18.0.1\\res\\values-or\\values.xml",
                     "from": {
                         "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
                         "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
@@ -57,24 +40,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\cf03de1df5221f15e7cc9d540a6c9116\\transformed\\core-1.13.1\\res\\values-or\\values-or.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,158,260,363,468,569,671,790",
-                        "endColumns": "102,101,102,104,100,101,118,100",
-                        "endOffsets": "153,255,358,463,564,666,785,886"
-                    },
-                    "to": {
-                        "startLines": "38,39,40,41,42,43,44,204",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "3493,3596,3698,3801,3906,4007,4109,19703",
-                        "endColumns": "102,101,102,104,100,101,118,100",
-                        "endOffsets": "3591,3693,3796,3901,4002,4104,4223,19799"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\bbe298e3fa0669e0994ab40adfae305e\\transformed\\jetified-ui-release\\res\\values-or\\values-or.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\3f878ba76414a7304575e0f5bebba387\\transformed\\jetified-ui-release\\res\\values-or\\values-or.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -91,24 +57,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\c1a616df6af7d300cd4e17c41df229b4\\transformed\\navigation-ui-2.9.8\\res\\values-or\\values-or.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,172",
-                        "endColumns": "116,120",
-                        "endOffsets": "167,288"
-                    },
-                    "to": {
-                        "startLines": "192,193",
-                        "startColumns": "4,4",
-                        "startOffsets": "18658,18775",
-                        "endColumns": "116,120",
-                        "endOffsets": "18770,18891"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\602d5d3e69d885472678e6e21bbd3966\\transformed\\jetified-material3-release\\res\\values-or\\values-or.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\ff4553e2a51919949e64420f44cc3dc4\\transformed\\jetified-material3-release\\res\\values-or\\values-or.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -125,7 +74,58 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\0928f0739210950bafc8136bc19d4256\\transformed\\appcompat-1.6.1\\res\\values-or\\values-or.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\ab7cf65f083fdfe5df5efd52ec976d91\\transformed\\jetified-foundation-release\\res\\values-or\\values-or.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,140",
+                        "endColumns": "84,87",
+                        "endOffsets": "135,223"
+                    },
+                    "to": {
+                        "startLines": "208,209",
+                        "startColumns": "4,4",
+                        "startOffsets": "20073,20158",
+                        "endColumns": "84,87",
+                        "endOffsets": "20153,20241"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\a1e3fb7119f6ebbb574caff19bb27408\\transformed\\navigation-ui-2.9.8\\res\\values-or\\values-or.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,172",
+                        "endColumns": "116,120",
+                        "endOffsets": "167,288"
+                    },
+                    "to": {
+                        "startLines": "192,193",
+                        "startColumns": "4,4",
+                        "startOffsets": "18658,18775",
+                        "endColumns": "116,120",
+                        "endOffsets": "18770,18891"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\f15447cef76fc023e328ecdc23dd86ad\\transformed\\core-1.13.1\\res\\values-or\\values-or.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,158,260,363,468,569,671,790",
+                        "endColumns": "102,101,102,104,100,101,118,100",
+                        "endOffsets": "153,255,358,463,564,666,785,886"
+                    },
+                    "to": {
+                        "startLines": "38,39,40,41,42,43,44,204",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "3493,3596,3698,3801,3906,4007,4109,19703",
+                        "endColumns": "102,101,102,104,100,101,118,100",
+                        "endOffsets": "3591,3693,3796,3901,4002,4104,4223,19799"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\78ab5d396440df1431b1fbdfe95cf424\\transformed\\appcompat-1.6.1\\res\\values-or\\values-or.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -142,7 +142,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\d2923a472ab565df4af9e954f8094882\\transformed\\jetified-play-services-basement-18.1.0\\res\\values-or\\values.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\cce12941c2c85ed58a19322f630a14e1\\transformed\\jetified-play-services-basement-18.1.0\\res\\values-or\\values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",
@@ -159,20 +159,20 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\0acaa1cdc967efd10ea251aff281621d\\transformed\\jetified-foundation-release\\res\\values-or\\values-or.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\b80cffc008f50e1b260f05e691cd4c1a\\transformed\\browser-1.4.0\\res\\values-or\\values-or.xml",
                     "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,140",
-                        "endColumns": "84,87",
-                        "endOffsets": "135,223"
+                        "startLines": "2,3,4,5",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "55,165,270,383",
+                        "endColumns": "109,104,112,108",
+                        "endOffsets": "160,265,378,487"
                     },
                     "to": {
-                        "startLines": "208,209",
-                        "startColumns": "4,4",
-                        "startOffsets": "20073,20158",
-                        "endColumns": "84,87",
-                        "endOffsets": "20153,20241"
+                        "startLines": "68,74,75,76",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "6970,7512,7617,7730",
+                        "endColumns": "109,104,112,108",
+                        "endOffsets": "7075,7612,7725,7834"
                     }
                 }
             ]

@@ -69,9 +69,15 @@ int menu menu_main 0x0
 int mipmap ic_launcher 0x0
 int mipmap ic_launcher_round 0x0
 int navigation nav_graph 0x0
+int string action_logout 0x0
+int string app_name 0x0
 int string gcm_defaultSenderId 0x0
 int string google_api_key 0x0
 int string google_app_id 0x0
 int string google_crash_reporting_api_key 0x0
 int string google_storage_bucket 0x0
 int string project_id 0x0
+int string title_checkin 0x0
+int string title_dashboard 0x0
+int string title_reports 0x0
+int style Theme_ValentinesGarage 0x0

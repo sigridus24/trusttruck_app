@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage-mergeDebugResources-72:/values-w600dp-land-v13/values-w600dp-land-v13.xml",
+            "outputFile": "com.valentinesgarage.app-mergeDebugResources-72:/values-w600dp-land-v13/values-w600dp-land-v13.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\0ca22c51f1df8b0c5b73dd70c17c8e06\\transformed\\material-1.11.0\\res\\values-w600dp-land-v13\\values-w600dp-land-v13.xml",
+                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\91c2052248d3191098b8c9405bb8f9f2\\transformed\\material-1.11.0\\res\\values-w600dp-land-v13\\values-w600dp-land-v13.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

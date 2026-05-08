@@ -1,9 +1,8 @@
-com.valentinesgarage-pngs-0 E:\map project\trusttruck_app\app\build\generated\res\pngs\debug
-com.valentinesgarage-res-1 E:\map project\trusttruck_app\app\build\generated\res\processDebugGoogleServices
-com.valentinesgarage-updated_navigation_xml-2 E:\map project\trusttruck_app\app\build\generated\updated_navigation_xml\debug
-com.valentinesgarage-packageDebugResources-3 E:\map project\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
-com.valentinesgarage-packageDebugResources-4 E:\map project\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
-com.valentinesgarage-debug-5 E:\map project\trusttruck_app\app\build\intermediates\merged_res\debug\mergeDebugResources
-com.valentinesgarage-debug-6 E:\map project\trusttruck_app\app\src\debug\res
-com.valentinesgarage-main-7 E:\map project\trusttruck_app\app\src\main\res
-gradleHome-0 C:\Users\raini\.gradle
+com.valentinesgarage.app-pngs-0 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\generated\res\pngs\debug
+com.valentinesgarage.app-res-1 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\generated\res\processDebugGoogleServices
+com.valentinesgarage.app-updated_navigation_xml-2 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\generated\updated_navigation_xml\debug
+com.valentinesgarage.app-packageDebugResources-3 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.valentinesgarage.app-packageDebugResources-4 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.valentinesgarage.app-debug-5 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.valentinesgarage.app-debug-6 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\src\debug\res
+com.valentinesgarage.app-main-7 C:\Users\eduna\AndroidStudioProjects\trusttruck_app\app\src\main\res
