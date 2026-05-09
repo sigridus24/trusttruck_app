@@ -1,0 +1,266 @@
+package com.valentinesgarage.ui.service
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.valentinesgarage.data.model.ServiceTask
+import com.valentinesgarage.ui.theme.OrangePale
+import com.valentinesgarage.ui.viewmodel.AuthViewModel
+import com.valentinesgarage.ui.viewmodel.TruckViewModel
+import com.valentinesgarage.util.Resource
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ServiceScreen(
+    checkInId: String,
+    truckPlate: String,
+    truckViewModel: TruckViewModel,
+    authViewModel: AuthViewModel,
+    onNavigateBack: () -> Unit
+) {
+    val tasks by truckViewModel.getTasksForCheckIn(checkInId).observeAsState(emptyList())
+    val singleCheckIn by truckViewModel.singleCheckIn.observeAsState()
+    val user by authViewModel.currentUser.observeAsState()
+    
+    var showStartWorkDialog by remember { mutableStateOf(false) }
+    var showAwaitingPartsDialog by remember { mutableStateOf(false) }
+    var showCompleteDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(checkInId) {
+        truckViewModel.getCheckInById(checkInId)
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Service: $truckPlate", color = Color.White) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+            )
+        }
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            // Header with Progress
+            Column(modifier = Modifier.padding(16.dp)) {
+                val done = tasks.count { it.isCompleted }
+                val total = tasks.size
+                val percentage = if (total > 0) done.toFloat() / total.toFloat() else 0f
+                
+                Text(
+                    text = "Progress: $done / $total tasks done",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                
+                LinearProgressIndicator(
+                    progress = percentage,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .height(10.dp),
+                    color = MaterialTheme.colorScheme.secondary,
+                    trackColor = OrangePale,
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            }
+
+            // Task List
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(tasks) { task ->
+                    TaskCard(
+                        task = task,
+                        onToggle = { 
+                            val updated = task.copy(
+                                isCompleted = !task.isCompleted,
+                                completedBy = user?.uid ?: "",
+                                completedByName = user?.name ?: "Unknown"
+                            )
+                            truckViewModel.updateTask(updated)
+                        },
+                        onSaveNote = { note ->
+                            val updated = task.copy(notes = note)
+                            truckViewModel.updateTask(updated)
+                        }
+                    )
+                }
+            }
+
+            // Bottom Buttons
+            if (singleCheckIn is Resource.Success) {
+                val status = (singleCheckIn as Resource.Success).data.status
+                StatusActionButtons(
+                    status = status,
+                    onStartWork = { showStartWorkDialog = true },
+                    onAwaitingParts = { showAwaitingPartsDialog = true },
+                    onMarkComplete = { showCompleteDialog = true }
+                )
+            }
+        }
+    }
+
+    // Confirmation Dialogs
+    if (showStartWorkDialog) {
+        AlertDialog(
+            onDismissRequest = { showStartWorkDialog = false },
+            title = { Text("Start Work") },
+            text = { Text("Are you sure you want to start work on this vehicle?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    truckViewModel.updateStatus(checkInId, "IN_PROGRESS")
+                    showStartWorkDialog = false
+                }) { Text("Confirm") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStartWorkDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+    // ... similar dialogs for Awaiting Parts and Mark Complete
+    if (showAwaitingPartsDialog) {
+        AlertDialog(
+            onDismissRequest = { showAwaitingPartsDialog = false },
+            title = { Text("Awaiting Parts") },
+            text = { Text("Mark this vehicle as awaiting parts?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    truckViewModel.updateStatus(checkInId, "AWAITING_PARTS")
+                    showAwaitingPartsDialog = false
+                }) { Text("Confirm") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAwaitingPartsDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+    if (showCompleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showCompleteDialog = false },
+            title = { Text("Mark Complete") },
+            text = { Text("Are you sure all tasks are completed?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    truckViewModel.updateStatus(checkInId, "COMPLETE")
+                    showCompleteDialog = false
+                }) { Text("Confirm") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCompleteDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+}
+
+@Composable
+fun TaskCard(
+    task: ServiceTask,
+    onToggle: () -> Unit,
+    onSaveNote: (String) -> Unit
+) {
+    var note by remember(task.notes) { mutableStateOf(task.notes) }
+    
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = task.isCompleted,
+                    onCheckedChange = { onToggle() },
+                    colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.secondary)
+                )
+                Text(
+                    text = task.taskName,
+                    modifier = Modifier.padding(start = 8.dp),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            
+            if (task.isCompleted) {
+                Text(
+                    text = "Done by: ${task.completedByName}",
+                    fontSize = 12.sp,
+                    color = Color(0xFF4CAF50),
+                    modifier = Modifier.padding(start = 48.dp),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it },
+                label = { Text("Add note...") },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                minLines = 2,
+                trailingIcon = {
+                    TextButton(onClick = { onSaveNote(note) }) {
+                        Text("SAVE", color = MaterialTheme.colorScheme.secondary)
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun StatusActionButtons(
+    status: String,
+    onStartWork: () -> Unit,
+    onAwaitingParts: () -> Unit,
+    onMarkComplete: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (status == "PENDING") {
+            Button(
+                onClick = onStartWork,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+            ) {
+                Text("START WORK", color = Color.White)
+            }
+        }
+        
+        if (status == "IN_PROGRESS") {
+            OutlinedButton(
+                onClick = onAwaitingParts,
+                modifier = Modifier.padding(end = 8.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+            ) {
+                Text("AWAITING PARTS", color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        
+        if (status == "IN_PROGRESS" || status == "AWAITING_PARTS") {
+            Button(
+                onClick = onMarkComplete,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+            ) {
+                Text("MARK COMPLETE", color = Color.White)
+            }
+        }
+    }
+}
