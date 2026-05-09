@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage.app-mergeDebugResources-72:/values-small-v4/values-small-v4.xml",
+            "outputFile": "com.valentinesgarage-mergeDebugResources-73:/values-small-v4/values-small-v4.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\eduna\\.gradle\\caches\\9.4.1\\transforms\\91c2052248d3191098b8c9405bb8f9f2\\transformed\\material-1.11.0\\res\\values-small-v4\\values-small-v4.xml",
+                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\e933bef260aa0f7327ed4fcf43d7389f\\transformed\\material-1.11.0\\res\\values-small-v4\\values-small-v4.xml",
                     "from": {
                         "startLines": "2,3,4,5",
                         "startColumns": "4,4,4,4",

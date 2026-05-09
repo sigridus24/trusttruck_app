@@ -30,7 +30,7 @@ fun ServiceScreen(
     onNavigateBack: () -> Unit
 ) {
     val tasks by truckViewModel.getTasksForCheckIn(checkInId).observeAsState(emptyList())
-    val singleCheckIn by truckViewModel.singleCheckIn.observeAsState()
+    val singleCheckInRes by truckViewModel.singleCheckIn.observeAsState()
     val user by authViewModel.currentUser.observeAsState()
     
     var showStartWorkDialog by remember { mutableStateOf(false) }
@@ -55,7 +55,11 @@ fun ServiceScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            // Header with Progress
+            if (singleCheckInRes is Resource.Loading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondary)
+            }
+
+
             Column(modifier = Modifier.padding(16.dp)) {
                 val done = tasks.count { it.isCompleted }
                 val total = tasks.size
@@ -72,14 +76,24 @@ fun ServiceScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
-                        .height(10.dp),
+                        .height(12.dp),
                     color = MaterialTheme.colorScheme.secondary,
                     trackColor = OrangePale,
                     strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
+
+                if (singleCheckInRes is Resource.Success) {
+                    val truck = (singleCheckInRes as Resource.Success).data
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Estimated Time: ${truck.estimatedTime}",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    )
+                }
             }
 
-            // Task List
+
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(8.dp),
@@ -104,9 +118,9 @@ fun ServiceScreen(
                 }
             }
 
-            // Bottom Buttons
-            if (singleCheckIn is Resource.Success) {
-                val status = (singleCheckIn as Resource.Success).data.status
+
+            if (singleCheckInRes is Resource.Success) {
+                val status = (singleCheckInRes as Resource.Success).data.status
                 StatusActionButtons(
                     status = status,
                     onStartWork = { showStartWorkDialog = true },
@@ -117,7 +131,7 @@ fun ServiceScreen(
         }
     }
 
-    // Confirmation Dialogs
+
     if (showStartWorkDialog) {
         AlertDialog(
             onDismissRequest = { showStartWorkDialog = false },
@@ -134,7 +148,6 @@ fun ServiceScreen(
             }
         )
     }
-    // ... similar dialogs for Awaiting Parts and Mark Complete
     if (showAwaitingPartsDialog) {
         AlertDialog(
             onDismissRequest = { showAwaitingPartsDialog = false },

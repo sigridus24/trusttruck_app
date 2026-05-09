@@ -1,16 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TrustTruck" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorPrimary">@color/garage_navy</item>
+        <item name="colorPrimaryVariant">@color/navy_deep</item>
         <item name="colorOnPrimary">@color/white</item>
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorSecondaryVariant">@color/status_awaiting_parts</item>
+        <item name="colorSecondary">@color/engine_orange</item>
+        <item name="colorSecondaryVariant">@color/orange_dark</item>
         <item name="colorOnSecondary">@color/white</item>
+
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+        <item name="android:statusBarColor">@color/garage_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Background and surface colors -->
+        <item name="android:windowBackground">@color/warm_pearl</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/garage_navy</item>
+
+        <!-- Text Colors -->
+        <item name="android:textColorPrimary">@color/garage_navy</item>
+        <item name="android:editTextColor">@color/garage_navy</item>
+
+        <!-- Components styling -->
+        <item name="bottomNavigationStyle">@style/Widget.TrustTruck.BottomNavigationView</item>
+
+        <!-- Splash Screen / Startup Branding -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/app_logo</item>
+        <item name="android:windowSplashScreenBackground">@color/warm_pearl</item>
+    </style>
+
+    <style name="Widget.TrustTruck.BottomNavigationView" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="backgroundTint">@color/garage_navy</item>
+        <item name="itemIconTint">@color/trusttruck_bottom_nav_colors</item>
+        <item name="itemTextColor">@color/trusttruck_bottom_nav_colors</item>
     </style>
 </resources>

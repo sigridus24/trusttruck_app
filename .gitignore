@@ -1,0 +1,6 @@
+# Android build artifacts
+**/build/
+captures/
+.externalNativeBuild
+.cxx
+local.properties

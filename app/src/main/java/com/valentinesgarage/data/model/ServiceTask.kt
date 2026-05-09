@@ -10,12 +10,12 @@ data class ServiceTask(
     @get:PropertyName("isCompleted") @set:PropertyName("isCompleted")
     var isCompleted: Boolean = false,
     var notes: String = "",
-    var completedBy: String = "",     // mechanic uid
-    var completedByName: String = "", // mechanic display name
+    var completedBy: String = "",
+    var completedByName: String = "",
     var completedAt: Timestamp? = null
 )
  
-// Default tasks for every truck service
+
 object DefaultTasks {
     val tasks = listOf(
         "Engine Oil Change",

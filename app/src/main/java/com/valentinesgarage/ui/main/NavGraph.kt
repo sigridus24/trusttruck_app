@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.valentinesgarage.ui.auth.LoginScreen
+import com.valentinesgarage.ui.auth.RegisterScreen
 import com.valentinesgarage.ui.checkin.CheckInScreen
 import com.valentinesgarage.ui.checkout.CheckOutScreen
 import com.valentinesgarage.ui.dashboard.DashboardScreen
@@ -36,11 +37,18 @@ fun NavGraph(
                 }
             )
         }
+        composable(Screen.Register.route) {
+            RegisterScreen(
+                viewModel = authViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
         composable(Screen.Dashboard.route) {
             DashboardScreen(
                 truckViewModel = truckViewModel,
                 authViewModel = authViewModel,
                 onNavigateToCheckIn = { navController.navigate(Screen.CheckIn.route) },
+                onNavigateToRegister = { navController.navigate(Screen.Register.route) },
                 onNavigateToService = { id, plate -> 
                     navController.navigate(Screen.Service.createRoute(id, plate))
                 },
@@ -99,7 +107,7 @@ fun NavGraph(
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate(Screen.Login.route) {
-                        popUpTo(0) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
