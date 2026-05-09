@@ -1,8 +1,8 @@
 plugins {
-    id 'com.android.application'
-    id 'com.google.gms.google-services'
-    id 'androidx.navigation.safeargs.kotlin'
-    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'com.android.application' version '9.1.0'
+    id 'com.google.gms.google-services' version '4.4.4'
+    id 'androidx.navigation.safeargs.kotlin' version '2.9.8'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.3.21'
 }
  
 android {
@@ -19,6 +19,9 @@ android {
     buildFeatures {
         viewBinding true
         compose true
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -44,6 +47,8 @@ dependencies {
     implementation 'androidx.compose.material:material-icons-extended'
     implementation 'androidx.activity:activity-compose:1.8.2'
     implementation 'androidx.navigation:navigation-compose:2.9.8'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
+    implementation 'androidx.compose.runtime:runtime-livedata'
     // ViewModel + LiveData + Coroutines
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'
@@ -59,6 +64,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.8.0'
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }

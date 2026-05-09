@@ -69,7 +69,7 @@ fun CheckOutScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Summary Card
+
             if (singleCheckInRes is Resource.Success) {
                 val checkIn = (singleCheckInRes as Resource.Success).data
                 Card(
@@ -146,7 +146,8 @@ fun CheckOutScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    enabled = km.toLongOrNull() != null && km.toLongOrNull()!! >= ((singleCheckInRes as? Resource.Success)?.data?.kmDriven ?: 0)
                 ) {
                     Text("COMPLETE CHECK-OUT", color = Color.White, fontWeight = FontWeight.Bold)
                 }

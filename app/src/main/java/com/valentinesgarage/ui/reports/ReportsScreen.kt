@@ -41,7 +41,7 @@ fun ReportsScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            // Filter Card
+
             Card(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -89,7 +89,7 @@ fun ReportsScreen(
                         items(checkIns) { item ->
                             CheckInCard(
                                 item = item,
-                                isAdmin = false, // Simplified for reports
+                                isAdmin = false,
                                 onClick = {},
                                 onCheckOutClick = {}
                             )

@@ -29,20 +29,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:testOnly="true"
-        android:theme="@style/Theme.ValentinesGarage" >
+        android:theme="@style/Theme.TrustTruck" >
         <activity
-            android:name="com.valentinesgarage.ui.auth.LoginActivity"
-            android:exported="true" >
+            android:name="com.valentinesgarage.ui.main.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustPan" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name="com.valentinesgarage.ui.main.MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name="com.google.firebase.components.ComponentDiscoveryService"

@@ -5,50 +5,55 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.valentinesgarage.data.model.User
 import com.valentinesgarage.util.Resource
 import kotlinx.coroutines.tasks.await
-import timber.log.Timber
  
 class AuthRepository {
  
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
+    private val usersRef = db.collection("users")
  
     val currentUser get() = auth.currentUser
  
-    /** Login with email and password */
-    suspend fun login(email: String, password: String): Resource<User> {
+    suspend fun login(email: String, pass: String): Resource<User> {
         return try {
-            val result = auth.signInWithEmailAndPassword(email, password).await()
-            val uid = result.user?.uid ?: return Resource.Error("Login failed")
-            val userDoc = db.collection("users").document(uid).get().await()
-            val user = userDoc.toObject(User::class.java) ?: User(uid = uid, email = email)
-            Resource.Success(user)
+            val result = auth.signInWithEmailAndPassword(email, pass).await()
+            val userDoc = usersRef.document(result.user?.uid ?: "").get().await()
+            val user = userDoc.toObject(User::class.java)
+            if (user != null) Resource.Success(user)
+            else Resource.Error("User record not found in database")
         } catch (e: Exception) {
-            Timber.e(e)
-            Resource.Error(e.message ?: "Unknown error")
+            Resource.Error(e.message ?: "Login failed")
         }
     }
  
-    /** Register new user (admin-only operation) */
-    suspend fun registerUser(name: String, email: String,
-                             password: String, role: String): Resource<User> {
+    suspend fun registerUser(user: User, pass: String): Resource<String> {
         return try {
-            val result = auth.createUserWithEmailAndPassword(email, password).await()
-            val uid = result.user?.uid ?: return Resource.Error("Registration failed")
-            val user = User(uid = uid, name = name, email = email, role = role)
-            db.collection("users").document(uid).set(user).await()
-            Resource.Success(user)
+            val result = auth.createUserWithEmailAndPassword(user.email, pass).await()
+            val withUid = user.copy(uid = result.user?.uid ?: "")
+            usersRef.document(withUid.uid).set(withUid).await()
+            Resource.Success(withUid.uid)
         } catch (e: Exception) {
-            Timber.e(e)
-            Resource.Error(e.message ?: "Unknown error")
+            Resource.Error(e.message ?: "Registration failed")
         }
     }
  
     suspend fun getCurrentUserProfile(): User? {
-        val uid = auth.currentUser?.uid ?: return null
         return try {
-            val doc = db.collection("users").document(uid).get().await()
+            val uid = auth.currentUser?.uid ?: return null
+            val doc = usersRef.document(uid).get().await()
             doc.toObject(User::class.java)
-        } catch (e: Exception) { null }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    suspend fun updateUserProfile(user: User): Resource<Unit> {
+        return try {
+            usersRef.document(user.uid).set(user).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Update failed")
+        }
     }
  
     fun logout() = auth.signOut()

@@ -5,10 +5,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.valentinesgarage.data.model.TruckCheckIn
+import com.valentinesgarage.data.model.FilterParams
 import com.valentinesgarage.ui.theme.OrangePale
 import com.valentinesgarage.ui.theme.NavyPale
 import com.valentinesgarage.ui.theme.SuccessPale
@@ -32,16 +33,25 @@ fun DashboardScreen(
     truckViewModel: TruckViewModel,
     authViewModel: AuthViewModel,
     onNavigateToCheckIn: () -> Unit,
+    onNavigateToRegister: () -> Unit,
     onNavigateToService: (String, String) -> Unit,
     onNavigateToCheckOut: (String) -> Unit
 ) {
     val checkIns by truckViewModel.checkIns.observeAsState(emptyList())
     val user by authViewModel.currentUser.observeAsState()
+    var plateSearch by remember { mutableStateOf("") }
     
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Dashboard", color = Color.White) },
+                actions = {
+                    if (user?.role == "ADMIN") {
+                        IconButton(onClick = onNavigateToRegister) {
+                            Icon(Icons.Default.PersonAdd, contentDescription = "Register Mechanic", tint = Color.White)
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         },
@@ -57,25 +67,46 @@ fun DashboardScreen(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            if (checkIns.isEmpty()) {
-                Text(
-                    text = "No trucks checked in yet",
-                    modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+
+            OutlinedTextField(
+                value = plateSearch,
+                onValueChange = { 
+                    plateSearch = it.uppercase()
+                    truckViewModel.applyFilters(FilterParams(plate = if (it.isNotEmpty()) it else null))
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                placeholder = { Text("Search by Plate...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedBorderColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.primary
                 )
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(checkIns) { item ->
-                        CheckInCard(
-                            item = item,
-                            isAdmin = user?.role == "ADMIN",
-                            onClick = { onNavigateToService(item.id, item.truckPlate) },
-                            onCheckOutClick = { onNavigateToCheckOut(item.id) }
-                        )
+            )
+
+            Box(modifier = Modifier.weight(1f)) {
+                if (checkIns.isEmpty()) {
+                    Text(
+                        text = "No trucks found",
+                        modifier = Modifier.align(Alignment.Center),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                    )
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(checkIns) { item ->
+                            CheckInCard(
+                                item = item,
+                                isAdmin = user?.role == "ADMIN",
+                                onClick = { onNavigateToService(item.id, item.truckPlate) },
+                                onCheckOutClick = { onNavigateToCheckOut(item.id) }
+                            )
+                        }
                     }
                 }
             }
@@ -114,9 +145,9 @@ fun CheckInCard(
             }
             
             Spacer(modifier = Modifier.height(4.dp))
+            Text(text = "${item.make} ${item.model}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             Text(text = "Driver: ${item.driverName}", color = MaterialTheme.colorScheme.primary)
             Text(text = "KM: ${item.kmDriven}", color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-            Text(text = "Condition: ${item.condition}", color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
             
             Spacer(modifier = Modifier.height(8.dp))
             Row(
