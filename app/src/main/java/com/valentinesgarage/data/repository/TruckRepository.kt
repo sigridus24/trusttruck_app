@@ -22,12 +22,34 @@ class TruckRepository {
     private val checkInsRef = db.collection("checkIns")
     private val tasksRef = db.collection("tasks")
     private val usersRef = db.collection("users")
+    private val countersRef = db.collection("counters")
+
+    /**
+     * generates the next sequential job card number using a Firestore atomic counter.
+     * returns a formatted string such as "JC-000042".
+     */
+    private suspend fun nextJobCardNumber(): String {
+        return try {
+            val counterDoc = countersRef.document("jobCards")
+            var nextNum = 1L
+            db.runTransaction { tx ->
+                val snap = tx.get(counterDoc)
+                nextNum = (snap.getLong("count") ?: 0L) + 1L
+                tx.set(counterDoc, mapOf("count" to nextNum))
+            }.await()
+            "JC-%06d".format(nextNum)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to generate job card number, using timestamp fallback")
+            "JC-${System.currentTimeMillis()}"
+        }
+    }
  
     /** Check in a truck and auto-generate default service tasks */
     suspend fun checkInTruck(checkIn: TruckCheckIn): Resource<String> {
         return try {
+            val jobCardNumber = nextJobCardNumber()
             val ref = checkInsRef.document()
-            val withId = checkIn.copy(id = ref.id)
+            val withId = checkIn.copy(id = ref.id, jobCardNumber = jobCardNumber)
             ref.set(withId).await()
 
             DefaultTasks.tasks.forEach { taskName ->
@@ -140,20 +162,86 @@ class TruckRepository {
         }
     }
 
-    suspend fun completeCheckOut(id: String, km: Long, fuel: String, notes: String): Resource<Unit> {
+    /**
+     * Records the check-out details for a vehicle, including odometer reading, fuel level,
+     * condition notes, and computes the KM delta. Flags the record if the delta exceeds
+     * [KM_FLAG_THRESHOLD] kilometres, indicating possible vehicle misuse.
+     */
+    suspend fun updateCheckOut(
+        checkInId: String,
+        checkOutKm: Long,
+        checkOutFuelLevel: String,
+        checkOutNotes: String,
+        checkInKm: Long
+    ): Resource<Unit> {
         return try {
+            val delta = checkOutKm - checkInKm
+            val flagged = delta > KM_FLAG_THRESHOLD
+            if (flagged) {
+                Timber.w("KM flag triggered on $checkInId: delta=$delta km (threshold=$KM_FLAG_THRESHOLD)")
+            }
             val updates = mapOf(
-                "checkOutKm" to km,
-                "checkOutFuel" to fuel,
-                "checkOutConditionNotes" to notes,
+                "checkOutKm" to checkOutKm,
+                "checkOutFuelLevel" to checkOutFuelLevel,
+                "checkOutNotes" to checkOutNotes,
                 "checkOutTime" to Timestamp.now(),
+                "kmDelta" to delta,
+                "kmFlagged" to flagged,
                 "status" to AppConstants.Status.CHECKED_OUT.value
             )
-            checkInsRef.document(id).update(updates).await()
+            checkInsRef.document(checkInId).update(updates).await()
             Resource.Success(Unit)
         } catch (e: Exception) {
             Timber.e(e)
-            Resource.Error(e.message ?: "Failed to check out truck")
+            Resource.Error(e.message ?: "Failed to complete check-out")
+        }
+    }
+
+    /**
+     * Returns all check-ins for a specific vehicle plate, ordered by check-in time ascending.
+     */
+    suspend fun getCheckInsByPlate(plate: String): Resource<List<TruckCheckIn>> {
+        return try {
+            val snap = checkInsRef
+                .whereEqualTo("truckPlate", plate.uppercase())
+                .orderBy("checkInTime", Query.Direction.ASCENDING)
+                .get().await()
+            val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
+            Resource.Success(list)
+        } catch (e: Exception) {
+            Timber.e(e)
+            Resource.Error(e.message ?: "Failed to fetch vehicle history")
+        }
+    }
+
+    /**
+     * Fetches check-ins matching the given [FilterParams]. Supports filtering by:
+     * - Date range (startDate / endDate)
+     * - Vehicle plate (exact match, uppercase)
+     * - Employee UID (checkedInBy)
+     *
+     * Filters that are null or blank are ignored. When no filters are set,
+     * returns all check-ins ordered by check-in time descending.
+     */
+    suspend fun getFilteredCheckIns(params: FilterParams): Resource<List<TruckCheckIn>> {
+        return try {
+            var query: Query = checkInsRef.orderBy("checkInTime", Query.Direction.DESCENDING)
+
+            params.startDate?.let { query = query.whereGreaterThanOrEqualTo("checkInTime", it) }
+            params.endDate?.let   { query = query.whereLessThanOrEqualTo("checkInTime", it) }
+            if (!params.plate.isNullOrBlank()) {
+                query = query.whereEqualTo("truckPlate", params.plate.uppercase())
+            }
+            if (!params.employeeId.isNullOrBlank()) {
+                query = query.whereEqualTo("checkedInBy", params.employeeId)
+            }
+
+            val snap = query.get().await()
+            val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
+            Resource.Success(list)
+        } catch (e: Exception) {
+            Timber.e(e)
+            Resource.Error(e.message ?: "Failed to filter check-ins")
         }
     }
 
@@ -186,5 +274,13 @@ class TruckRepository {
             val list = snap.documents.mapNotNull { it.toObject(ServiceTask::class.java) }
             Resource.Success(list)
         } catch (e: Exception) { Resource.Error(e.message ?: "Error") }
+    }
+
+    companion object {
+        /**
+         * KM delta threshold above which a check-out is flagged for possible vehicle misuse.
+         * Default is 500 km.
+         */
+        const val KM_FLAG_THRESHOLD = 500L
     }
 }

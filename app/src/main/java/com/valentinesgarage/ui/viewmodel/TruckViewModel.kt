@@ -6,7 +6,6 @@ import com.valentinesgarage.data.model.ServiceTask
 import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.data.model.User
 import com.valentinesgarage.data.repository.TruckRepository
-import com.valentinesgarage.util.AppConstants
 import com.valentinesgarage.util.Resource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +39,12 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
                                                             List<ServiceTask>>>>()
     val reportData: LiveData<Resource<Pair<List<TruckCheckIn>,
                                           List<ServiceTask>>>> = _reportData
+
+    private val _filteredCheckIns = MutableLiveData<Resource<List<TruckCheckIn>>>()
+    val filteredCheckIns: LiveData<Resource<List<TruckCheckIn>>> = _filteredCheckIns
+
+    private val _kmHistory = MutableLiveData<Resource<List<TruckCheckIn>>>()
+    val kmHistory: LiveData<Resource<List<TruckCheckIn>>> = _kmHistory
 
     private val filterParams = MutableStateFlow(FilterParams())
  
@@ -85,43 +90,46 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
     fun updateStatus(checkInId: String, newStatus: String) {
         _statusUpdateState.value = Resource.Loading
         viewModelScope.launch {
-            val current = repository.getCheckInById(checkInId)
-            if (current is Resource.Success) {
-                val currentStatus = current.data.status
-                if (isValidTransition(currentStatus, newStatus)) {
-                    _statusUpdateState.value = repository.updateStatus(checkInId, newStatus)
-                } else {
-                    _statusUpdateState.value = Resource.Error("Invalid status transition from $currentStatus to $newStatus")
-                }
-            } else if (current is Resource.Error) {
-                _statusUpdateState.value = Resource.Error(current.message)
-            }
+            _statusUpdateState.value = repository.updateStatus(checkInId, newStatus)
         }
     }
 
-    private fun isValidTransition(current: String, next: String): Boolean {
-        return when (current) {
-            AppConstants.Status.PENDING.value -> next == AppConstants.Status.IN_PROGRESS.value
-            AppConstants.Status.IN_PROGRESS.value -> next == AppConstants.Status.AWAITING_PARTS.value || next == AppConstants.Status.COMPLETE.value
-            AppConstants.Status.AWAITING_PARTS.value -> next == AppConstants.Status.IN_PROGRESS.value || next == AppConstants.Status.COMPLETE.value
-            AppConstants.Status.COMPLETE.value -> next == AppConstants.Status.CHECKED_OUT.value
-            else -> false
-        }
-    }
-
-    fun updateCheckOut(id: String, km: Long, fuel: String, notes: String) {
+    fun updateCheckOut(
+        checkInId: String,
+        checkOutKm: Long,
+        checkOutFuelLevel: String,
+        checkOutNotes: String
+    ) {
         _checkOutState.value = Resource.Loading
         viewModelScope.launch {
-            _checkOutState.value = repository.completeCheckOut(id, km, fuel, notes)
+            // We need the check-in KM to compute the delta.
+            val current = repository.getCheckInById(checkInId)
+            val checkInKm = if (current is Resource.Success) current.data.kmDriven else 0L
+            _checkOutState.value = repository.updateCheckOut(
+                checkInId, checkOutKm, checkOutFuelLevel, checkOutNotes, checkInKm
+            )
         }
     }
 
     fun applyFilters(params: FilterParams) {
         filterParams.value = params
+        _filteredCheckIns.value = Resource.Loading
+        viewModelScope.launch {
+            _filteredCheckIns.value = repository.getFilteredCheckIns(params)
+        }
     }
 
     fun clearFilters() {
-        filterParams.value = FilterParams()
+        val params = FilterParams()
+        filterParams.value = params
+        applyFilters(params)
+    }
+
+    fun loadKmHistory(plate: String) {
+        _kmHistory.value = Resource.Loading
+        viewModelScope.launch {
+            _kmHistory.value = repository.getCheckInsByPlate(plate)
+        }
     }
 
     fun loadMechanics() {

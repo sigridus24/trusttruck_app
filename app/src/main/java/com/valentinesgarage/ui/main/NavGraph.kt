@@ -11,6 +11,7 @@ import com.valentinesgarage.ui.auth.RegisterScreen
 import com.valentinesgarage.ui.checkin.CheckInScreen
 import com.valentinesgarage.ui.checkout.CheckOutScreen
 import com.valentinesgarage.ui.dashboard.DashboardScreen
+import com.valentinesgarage.ui.reports.KmHistoryScreen
 import com.valentinesgarage.ui.reports.ReportsScreen
 import com.valentinesgarage.ui.service.ServiceScreen
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
@@ -97,6 +98,19 @@ fun NavGraph(
         }
         composable(Screen.Reports.route) {
             ReportsScreen(
+                truckViewModel = truckViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = Screen.KmHistory.route,
+            arguments = listOf(
+                navArgument("plate") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val plate = backStackEntry.arguments?.getString("plate") ?: ""
+            KmHistoryScreen(
+                initialPlate = plate,
                 truckViewModel = truckViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
