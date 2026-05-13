@@ -4,6 +4,7 @@ import com.google.firebase.Timestamp
  
 data class TruckCheckIn(
     val id: String = "",
+    val jobCardNumber: String = "",
     val truckPlate: String = "",
     val make: String = "",
     val model: String = "",
@@ -18,8 +19,14 @@ data class TruckCheckIn(
     val checkedInBy: String = "",
     val checkedInByName: String = "",
     val status: String = "PENDING",
+
+    // Check-out fields — null until the vehicle is checked out
     val checkOutKm: Long? = null,
-    val checkOutFuel: String? = null,
-    val checkOutConditionNotes: String? = null,
-    val checkOutTime: Timestamp? = null
+    val checkOutFuelLevel: String? = null,
+    val checkOutNotes: String = "",
+    val checkOutTime: Timestamp? = null,
+
+    // KM analysis — populated on check-out
+    val kmDelta: Long? = null,
+    val kmFlagged: Boolean = false
 )
