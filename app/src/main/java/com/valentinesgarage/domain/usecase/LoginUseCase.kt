@@ -4,12 +4,14 @@ import com.valentinesgarage.data.model.User
 import com.valentinesgarage.data.repository.AuthRepository
 import com.valentinesgarage.util.Resource
 
+/**
+ * Use case for authenticating a user with email and password.
+ */
 class LoginUseCase(private val repository: AuthRepository) {
-    suspend operator fun invoke(email: String, password: String): Result<User> {
-        return when (val resource = repository.login(email, password)) {
-            is Resource.Success -> Result.success(resource.data)
-            is Resource.Error -> Result.failure(Exception(resource.message))
-            is Resource.Loading -> Result.failure(Exception("Still loading"))
-        }
+    /**
+     * Invokes the login flow.
+     */
+    suspend operator fun invoke(email: String, password: String): Resource<User> {
+        return repository.login(email, password)
     }
 }

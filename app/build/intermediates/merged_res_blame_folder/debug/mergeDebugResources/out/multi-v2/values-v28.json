@@ -1,29 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage-mergeDebugResources-74:/values-v28/values-v28.xml",
+            "outputFile": "com.valentinesgarage.app-mergeDebugResources-73:/values-v28/values-v28.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\71ddfe83df726e1b2e9136c801a30ac1\\transformed\\appcompat-1.6.1\\res\\values-v28\\values-v28.xml",
-                    "from": {
-                        "startLines": "2,3,4,8",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "55,130,217,397",
-                        "endLines": "2,3,7,11",
-                        "endColumns": "74,86,12,12",
-                        "endOffsets": "125,212,392,584"
-                    },
-                    "to": {
-                        "startLines": "14,15,16,20",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "1142,1217,1304,1484",
-                        "endLines": "14,15,19,23",
-                        "endColumns": "74,86,12,12",
-                        "endOffsets": "1212,1299,1479,1671"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\e933bef260aa0f7327ed4fcf43d7389f\\transformed\\material-1.11.0\\res\\values-v28\\values-v28.xml",
+                    "source": "C:\\Users\\Sigridus\\.gradle\\caches\\9.3.1\\transforms\\85b0ec872554def660b6d09828d256e1\\workspace\\transformed\\material-1.11.0\\res\\values-v28\\values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -39,6 +20,25 @@
                         "endLines": "2,3,4,5,6,7,8,9,10,11,12,13,27",
                         "endColumns": "97,95,94,97,87,87,87,87,86,86,86,86,10",
                         "endOffsets": "148,244,339,437,525,613,701,789,876,963,1050,1137,1958"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\Sigridus\\.gradle\\caches\\9.3.1\\transforms\\15654250f8e7c2905d310a57caedb153\\workspace\\transformed\\appcompat-1.6.1\\res\\values-v28\\values-v28.xml",
+                    "from": {
+                        "startLines": "2,3,4,8",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "55,130,217,397",
+                        "endLines": "2,3,7,11",
+                        "endColumns": "74,86,12,12",
+                        "endOffsets": "125,212,392,584"
+                    },
+                    "to": {
+                        "startLines": "14,15,16,20",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "1142,1217,1304,1484",
+                        "endLines": "14,15,19,23",
+                        "endColumns": "74,86,12,12",
+                        "endOffsets": "1212,1299,1479,1671"
                     }
                 }
             ]
