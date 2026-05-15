@@ -2,6 +2,7 @@ package com.valentinesgarage.data.repository
  
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.valentinesgarage.data.model.DefaultTasks
 import com.valentinesgarage.data.model.FilterParams
@@ -69,7 +70,8 @@ class TruckRepository {
     }
  
     /** Real-time flow of filtered check-ins, newest first */
-    fun getCheckInsFlow(params: FilterParams = FilterParams()): Flow<List<TruckCheckIn>> = callbackFlow {
+    fun getCheckInsFlow(params: FilterParams = FilterParams()): Flow<Resource<List<TruckCheckIn>>> = callbackFlow {
+        trySend(Resource.Loading)
         var query: Query = checkInsRef.orderBy("checkInTime", Query.Direction.DESCENDING)
         
         params.startDate?.let { query = query.whereGreaterThanOrEqualTo("checkInTime", it) }
@@ -80,13 +82,18 @@ class TruckRepository {
         val listener = query.addSnapshotListener { snap, err ->
             if (err != null) { 
                 Timber.e(err, "Error fetching check-ins")
-                close(err)
+                val msg = if (err is FirebaseFirestoreException && err.code == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                    "Index required! Check Logcat for the URL to create a composite index for this filter."
+                } else {
+                    err.message ?: "Database error"
+                }
+                trySend(Resource.Error(msg))
                 return@addSnapshotListener 
             }
             val list = snap?.documents?.mapNotNull {
                 it.toObject(TruckCheckIn::class.java)
             } ?: emptyList()
-            trySend(list)
+            trySend(Resource.Success(list))
         }
         awaitClose { listener.remove() }
     }
@@ -239,6 +246,13 @@ class TruckRepository {
             val snap = query.get().await()
             val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
             Resource.Success(list)
+        } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+            Timber.e(e)
+            if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                Resource.Error("Index required! Check Logcat for the URL to create a composite index for this filter.")
+            } else {
+                Resource.Error(e.message ?: "Database error")
+            }
         } catch (e: Exception) {
             Timber.e(e)
             Resource.Error(e.message ?: "Failed to filter check-ins")
@@ -274,6 +288,26 @@ class TruckRepository {
             val list = snap.documents.mapNotNull { it.toObject(ServiceTask::class.java) }
             Resource.Success(list)
         } catch (e: Exception) { Resource.Error(e.message ?: "Error") }
+    }
+
+    /**
+     * Adds a custom (ad-hoc) task to an existing check-in.
+     * Used when mechanics identify unexpected repairs not covered by the default task list.
+     */
+    suspend fun addCustomTask(checkInId: String, taskName: String): Resource<Unit> {
+        return try {
+            val taskRef = tasksRef.document()
+            val task = ServiceTask(
+                id = taskRef.id,
+                checkInId = checkInId,
+                taskName = taskName
+            )
+            taskRef.set(task).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to add custom task")
+            Resource.Error(e.message ?: "Failed to add task")
+        }
     }
 
     companion object {

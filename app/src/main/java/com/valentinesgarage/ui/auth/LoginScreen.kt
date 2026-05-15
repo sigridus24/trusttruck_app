@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +18,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinesgarage.R
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.util.Resource
@@ -32,8 +32,11 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     
-    val loginState by viewModel.loginState.observeAsState()
+    val loginState by viewModel.loginState.collectAsStateWithLifecycle()
 
+    // Only navigate when loginState transitions to Success during this screen's lifecycle.
+    // Using loginState as the key ensures this only fires on genuine state changes,
+    // not on stale state from a previous session.
     LaunchedEffect(loginState) {
         if (loginState is Resource.Success) {
             onLoginSuccess()
@@ -53,7 +56,7 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.app_logo), // Using the high-quality Vector XML logo
+                painter = painterResource(id = R.drawable.app_logo),
                 contentDescription = "App Logo",
                 modifier = Modifier.size(180.dp)
             )

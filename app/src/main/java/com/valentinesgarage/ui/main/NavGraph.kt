@@ -1,5 +1,8 @@
 package com.valentinesgarage.ui.main
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -11,19 +14,23 @@ import com.valentinesgarage.ui.auth.RegisterScreen
 import com.valentinesgarage.ui.checkin.CheckInScreen
 import com.valentinesgarage.ui.checkout.CheckOutScreen
 import com.valentinesgarage.ui.dashboard.DashboardScreen
+import com.valentinesgarage.ui.reports.EmployeeReportScreen
 import com.valentinesgarage.ui.reports.KmHistoryScreen
 import com.valentinesgarage.ui.reports.ReportsScreen
 import com.valentinesgarage.ui.service.ServiceScreen
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 
-/**
-    * Defines the navigation graph for the app, connecting all screens and passing necessary arguments.
- *
- * Changes:
- * - U6: [DashboardScreen] now receives [onNavigateToKmHistory] so each check-in card
- *   can deep-link directly to [KmHistoryScreen] pre-populated with the vehicle's plate.
- */
+// Premium easing for a professional feel.
+private val premiumEasing = FastOutSlowInEasing
+
+// Screens that are top-level (bottom nav tabs) — they crossfade instead of sliding.
+private val topLevelRoutes = setOf(
+    Screen.Dashboard.route,
+    Screen.Reports.route,
+    Screen.Profile.route
+)
+
 @Composable
 fun NavGraph(
     navController: NavHostController,
@@ -33,9 +40,58 @@ fun NavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
+        // Premium Transitions: Combine slide, scale, and alpha for a high-end feel.
+        enterTransition = {
+            val isTopLevel = targetState.destination.route in topLevelRoutes
+            if (isTopLevel) {
+                fadeIn(animationSpec = tween(400, easing = premiumEasing)) +
+                        scaleIn(initialScale = 0.95f, animationSpec = tween(400, easing = premiumEasing))
+            } else {
+                slideInHorizontally(
+                    initialOffsetX = { it },
+                    animationSpec = tween(500, easing = premiumEasing)
+                ) + fadeIn(animationSpec = tween(400, easing = premiumEasing)) +
+                        scaleIn(initialScale = 0.9f, animationSpec = tween(500, easing = premiumEasing))
+            }
+        },
+        exitTransition = {
+            val isTopLevel = targetState.destination.route in topLevelRoutes
+            if (isTopLevel) {
+                fadeOut(animationSpec = tween(300, easing = premiumEasing))
+            } else {
+                slideOutHorizontally(
+                    targetOffsetX = { -it / 3 },
+                    animationSpec = tween(500, easing = premiumEasing)
+                ) + fadeOut(animationSpec = tween(300, easing = premiumEasing)) +
+                        scaleOut(targetScale = 0.9f, animationSpec = tween(500, easing = premiumEasing))
+            }
+        },
+        popEnterTransition = {
+            val isTopLevel = initialState.destination.route in topLevelRoutes
+            if (isTopLevel) {
+                fadeIn(animationSpec = tween(400, easing = premiumEasing))
+            } else {
+                slideInHorizontally(
+                    initialOffsetX = { -it / 3 },
+                    animationSpec = tween(500, easing = premiumEasing)
+                ) + fadeIn(animationSpec = tween(400, easing = premiumEasing)) +
+                        scaleIn(initialScale = 0.9f, animationSpec = tween(500, easing = premiumEasing))
+            }
+        },
+        popExitTransition = {
+            val isTopLevel = initialState.destination.route in topLevelRoutes
+            if (isTopLevel) {
+                fadeOut(animationSpec = tween(300, easing = premiumEasing))
+            } else {
+                slideOutHorizontally(
+                    targetOffsetX = { it },
+                    animationSpec = tween(500, easing = premiumEasing)
+                ) + fadeOut(animationSpec = tween(300, easing = premiumEasing)) +
+                        scaleOut(targetScale = 0.9f, animationSpec = tween(500, easing = premiumEasing))
+            }
+        }
     ) {
-
         composable(Screen.Login.route) {
             LoginScreen(
                 viewModel = authViewModel,
@@ -46,33 +102,25 @@ fun NavGraph(
                 }
             )
         }
-
         composable(Screen.Register.route) {
             RegisterScreen(
                 viewModel = authViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
-
         composable(Screen.Dashboard.route) {
             DashboardScreen(
                 truckViewModel = truckViewModel,
                 authViewModel = authViewModel,
                 onNavigateToCheckIn = { navController.navigate(Screen.CheckIn.route) },
-                onNavigateToRegister = { navController.navigate(Screen.Register.route) },
                 onNavigateToService = { id, plate ->
                     navController.navigate(Screen.Service.createRoute(id, plate))
                 },
                 onNavigateToCheckOut = { id ->
                     navController.navigate(Screen.CheckOut.createRoute(id))
-                },
-                // U6: wire KM history navigation from dashboard cards
-                onNavigateToKmHistory = { plate ->
-                    navController.navigate(Screen.KmHistory.createRoute(plate))
                 }
             )
         }
-
         composable(Screen.CheckIn.route) {
             CheckInScreen(
                 truckViewModel = truckViewModel,
@@ -80,66 +128,72 @@ fun NavGraph(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
-
         composable(
             route = Screen.Service.route,
             arguments = listOf(
-                navArgument("checkInId")  { type = NavType.StringType },
+                navArgument("checkInId") { type = NavType.StringType },
                 navArgument("truckPlate") { type = NavType.StringType }
             )
         ) { backStackEntry ->
+            val checkInId  = backStackEntry.arguments?.getString("checkInId") ?: ""
+            val truckPlate = backStackEntry.arguments?.getString("truckPlate") ?: ""
             ServiceScreen(
-                checkInId  = backStackEntry.arguments?.getString("checkInId")  ?: "",
-                truckPlate = backStackEntry.arguments?.getString("truckPlate") ?: "",
+                checkInId    = checkInId,
+                truckPlate   = truckPlate,
                 truckViewModel = truckViewModel,
-                authViewModel  = authViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                authViewModel  = authViewModel
             )
         }
-
         composable(
             route = Screen.CheckOut.route,
             arguments = listOf(
                 navArgument("jobCardId") { type = NavType.StringType }
             )
         ) { backStackEntry ->
+            val jobCardId = backStackEntry.arguments?.getString("jobCardId") ?: ""
             CheckOutScreen(
-                jobCardId      = backStackEntry.arguments?.getString("jobCardId") ?: "",
+                jobCardId      = jobCardId,
                 truckViewModel = truckViewModel,
-                authViewModel  = authViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                authViewModel  = authViewModel
             )
         }
-
         composable(Screen.Reports.route) {
             ReportsScreen(
-                truckViewModel = truckViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                truckViewModel = truckViewModel
             )
         }
-
         composable(
             route = Screen.KmHistory.route,
             arguments = listOf(
                 navArgument("plate") { type = NavType.StringType }
             )
         ) { backStackEntry ->
+            val plate = backStackEntry.arguments?.getString("plate") ?: ""
             KmHistoryScreen(
-                initialPlate   = backStackEntry.arguments?.getString("plate") ?: "",
-                truckViewModel = truckViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                initialPlate   = plate,
+                truckViewModel = truckViewModel
             )
         }
-
         composable(Screen.Profile.route) {
             ProfileScreen(
                 authViewModel = authViewModel,
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate(Screen.Login.route) {
-                        popUpTo(navController.graph.id) { inclusive = true }
+                        popUpTo(navController.graph.id) {
+                            inclusive = true
+                        }
                     }
+                },
+                onNavigateToMyActivity = {
+                    navController.navigate(Screen.EmployeeReport.route)
                 }
+            )
+        }
+        composable(Screen.EmployeeReport.route) {
+            EmployeeReportScreen(
+                truckViewModel = truckViewModel,
+                authViewModel = authViewModel
             )
         }
     }

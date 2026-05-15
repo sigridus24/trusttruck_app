@@ -4,21 +4,20 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,29 +26,35 @@ fun CheckInScreen(
     authViewModel: AuthViewModel,
     onNavigateBack: () -> Unit
 ) {
-    var plate by remember { mutableStateOf("") }
-    var make by remember { mutableStateOf("") }
-    var model by remember { mutableStateOf("") }
-    var driver by remember { mutableStateOf("") }
-    var ownerPhone by remember { mutableStateOf("") }
-    var km by remember { mutableStateOf("") }
+    var plate         by remember { mutableStateOf("") }
+    var make          by remember { mutableStateOf("") }
+    var model         by remember { mutableStateOf("") }
+    var driver        by remember { mutableStateOf("") }
+    var ownerPhone    by remember { mutableStateOf("") }
+    var km            by remember { mutableStateOf("") }
     var estimatedTime by remember { mutableStateOf("") }
     var conditionNotes by remember { mutableStateOf("") }
-    
+
     val conditions = listOf("Good", "Fair", "Poor")
     var selectedCondition by remember { mutableStateOf(conditions[0]) }
     var conditionExpanded by remember { mutableStateOf(false) }
 
     val fuelLevels = listOf("Empty", "Quarter", "Half", "Three-quarter", "Full")
-    var selectedFuel by remember { mutableStateOf(fuelLevels[0]) }
-    var fuelExpanded by remember { mutableStateOf(false) }
+    var selectedFuel  by remember { mutableStateOf(fuelLevels[0]) }
+    var fuelExpanded  by remember { mutableStateOf(false) }
 
-    val checkInState by truckViewModel.checkInState.observeAsState()
-    val lookupState by truckViewModel.lookupState.observeAsState()
-    val currentUser by authViewModel.currentUser.observeAsState()
+    val checkInState by truckViewModel.checkInState.collectAsStateWithLifecycle()
+    val lookupState  by truckViewModel.lookupState.collectAsStateWithLifecycle()
+    val currentUser  by authViewModel.currentUser.collectAsStateWithLifecycle()
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(checkInState) {
         if (checkInState is Resource.Success) {
+            scope.launch {
+                snackbarHostState.showSnackbar("Truck checked in successfully!")
+            }
             onNavigateBack()
         }
     }
@@ -57,30 +62,17 @@ fun CheckInScreen(
     LaunchedEffect(lookupState) {
         if (lookupState is Resource.Success) {
             val prev = (lookupState as Resource.Success).data
-            make = prev.make
-            model = prev.model
-            driver = prev.driverName
+            make       = prev.make
+            model      = prev.model
+            driver     = prev.driverName
             ownerPhone = prev.ownerPhone
-
+            scope.launch { snackbarHostState.showSnackbar("Previous record found — fields pre-filled") }
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Check-In Truck", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
@@ -231,17 +223,17 @@ fun CheckInScreen(
                     Button(
                         onClick = {
                             val checkIn = TruckCheckIn(
-                                truckPlate = plate,
-                                make = make,
-                                model = model,
-                                driverName = driver,
-                                ownerPhone = ownerPhone,
-                                kmDriven = km.toLongOrNull() ?: 0L,
-                                condition = selectedCondition,
-                                fuelLevel = selectedFuel,
-                                conditionNotes = conditionNotes,
-                                estimatedTime = estimatedTime,
-                                checkedInBy = currentUser?.uid ?: "",
+                                truckPlate      = plate,
+                                make            = make,
+                                model           = model,
+                                driverName      = driver,
+                                ownerPhone      = ownerPhone,
+                                kmDriven        = km.toLongOrNull() ?: 0L,
+                                condition       = selectedCondition,
+                                fuelLevel       = selectedFuel,
+                                conditionNotes  = conditionNotes,
+                                estimatedTime   = estimatedTime,
+                                checkedInBy     = currentUser?.uid ?: "",
                                 checkedInByName = currentUser?.name ?: "Unknown"
                             )
                             truckViewModel.checkInTruck(checkIn)
@@ -264,5 +256,6 @@ fun CheckInScreen(
                 }
             }
         }
+        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }

@@ -4,56 +4,41 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.AutoMirrored.Filled.ArrowBack   // C5 fix
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
 import java.text.SimpleDateFormat
 import java.util.*
 
-/**
- * Displays the odometer history for a single vehicle across all workshop visits.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KmHistoryScreen(
     initialPlate: String = "",
-    truckViewModel: TruckViewModel,
-    onNavigateBack: () -> Unit
+    truckViewModel: TruckViewModel
 ) {
     var plate by remember { mutableStateOf(initialPlate.uppercase()) }
-    val kmHistoryState by truckViewModel.kmHistory.observeAsState()
+    val kmHistoryState by truckViewModel.kmHistory.collectAsStateWithLifecycle()
     val sdf = remember { SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()) }
 
     LaunchedEffect(initialPlate) {
         if (initialPlate.isNotBlank()) truckViewModel.loadKmHistory(initialPlate)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("KM History", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(ArrowBack, contentDescription = "Back", tint = Color.White) // C5
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,7 +61,10 @@ fun KmHistoryScreen(
                 is Resource.Loading -> Box(modifier = Modifier.fillMaxSize()) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                is Resource.Error -> Text(state.message, color = MaterialTheme.colorScheme.error)
+                is Resource.Error -> Text(
+                    state.message,
+                    color = MaterialTheme.colorScheme.error
+                )
                 is Resource.Success -> {
                     val visits = state.data
                     if (visits.isEmpty()) {
@@ -91,16 +79,12 @@ fun KmHistoryScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(visits) { index, visit ->
+                            itemsIndexed(visits, key = { _, visit -> visit.id }) { index, visit ->
                                 KmVisitCard(visit = visit, visitNumber = index + 1, sdf = sdf)
                             }
                         }
                     }
                 }
-                null -> Text(
-                    "Enter a plate number and tap Search",
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                )
             }
         }
     }
@@ -121,7 +105,11 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Visit #$visitNumber", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Visit #$visitNumber",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 if (visit.kmFlagged) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -131,10 +119,16 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("HIGH KM", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE65100))
+                        Text(
+                            "HIGH KM",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFE65100)
+                        )
                     }
                 }
             }
+
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Job Card: ${visit.jobCardNumber.ifBlank { visit.id.take(8) }}",
@@ -153,13 +147,19 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
                 )
             }
+
             Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             Spacer(modifier = Modifier.height(8.dp))
+
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 KmCell(label = "Check-in KM", value = "${visit.kmDriven}")
                 KmCell(label = "Check-out KM", value = visit.checkOutKm?.toString() ?: "—")
-                KmCell(label = "Delta", value = visit.kmDelta?.let { "+$it km" } ?: "—", highlight = visit.kmFlagged)
+                KmCell(
+                    label = "Delta",
+                    value = visit.kmDelta?.let { "+$it km" } ?: "—",
+                    highlight = visit.kmFlagged
+                )
             }
         }
     }
