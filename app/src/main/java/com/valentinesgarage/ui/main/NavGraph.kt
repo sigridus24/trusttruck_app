@@ -17,6 +17,13 @@ import com.valentinesgarage.ui.service.ServiceScreen
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 
+/**
+    * Defines the navigation graph for the app, connecting all screens and passing necessary arguments.
+ *
+ * Changes:
+ * - U6: [DashboardScreen] now receives [onNavigateToKmHistory] so each check-in card
+ *   can deep-link directly to [KmHistoryScreen] pre-populated with the vehicle's plate.
+ */
 @Composable
 fun NavGraph(
     navController: NavHostController,
@@ -28,6 +35,7 @@ fun NavGraph(
         navController = navController,
         startDestination = startDestination
     ) {
+
         composable(Screen.Login.route) {
             LoginScreen(
                 viewModel = authViewModel,
@@ -38,26 +46,33 @@ fun NavGraph(
                 }
             )
         }
+
         composable(Screen.Register.route) {
             RegisterScreen(
                 viewModel = authViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(Screen.Dashboard.route) {
             DashboardScreen(
                 truckViewModel = truckViewModel,
                 authViewModel = authViewModel,
                 onNavigateToCheckIn = { navController.navigate(Screen.CheckIn.route) },
                 onNavigateToRegister = { navController.navigate(Screen.Register.route) },
-                onNavigateToService = { id, plate -> 
+                onNavigateToService = { id, plate ->
                     navController.navigate(Screen.Service.createRoute(id, plate))
                 },
-                onNavigateToCheckOut = { id -> 
+                onNavigateToCheckOut = { id ->
                     navController.navigate(Screen.CheckOut.createRoute(id))
+                },
+                // U6: wire KM history navigation from dashboard cards
+                onNavigateToKmHistory = { plate ->
+                    navController.navigate(Screen.KmHistory.createRoute(plate))
                 }
             )
         }
+
         composable(Screen.CheckIn.route) {
             CheckInScreen(
                 truckViewModel = truckViewModel,
@@ -65,56 +80,57 @@ fun NavGraph(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(
             route = Screen.Service.route,
             arguments = listOf(
-                navArgument("checkInId") { type = NavType.StringType },
+                navArgument("checkInId")  { type = NavType.StringType },
                 navArgument("truckPlate") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val checkInId = backStackEntry.arguments?.getString("checkInId") ?: ""
-            val truckPlate = backStackEntry.arguments?.getString("truckPlate") ?: ""
             ServiceScreen(
-                checkInId = checkInId,
-                truckPlate = truckPlate,
+                checkInId  = backStackEntry.arguments?.getString("checkInId")  ?: "",
+                truckPlate = backStackEntry.arguments?.getString("truckPlate") ?: "",
                 truckViewModel = truckViewModel,
-                authViewModel = authViewModel,
+                authViewModel  = authViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(
             route = Screen.CheckOut.route,
             arguments = listOf(
                 navArgument("jobCardId") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val jobCardId = backStackEntry.arguments?.getString("jobCardId") ?: ""
             CheckOutScreen(
-                jobCardId = jobCardId,
+                jobCardId      = backStackEntry.arguments?.getString("jobCardId") ?: "",
                 truckViewModel = truckViewModel,
-                authViewModel = authViewModel,
+                authViewModel  = authViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(Screen.Reports.route) {
             ReportsScreen(
                 truckViewModel = truckViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(
             route = Screen.KmHistory.route,
             arguments = listOf(
                 navArgument("plate") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val plate = backStackEntry.arguments?.getString("plate") ?: ""
             KmHistoryScreen(
-                initialPlate = plate,
+                initialPlate   = backStackEntry.arguments?.getString("plate") ?: "",
                 truckViewModel = truckViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(Screen.Profile.route) {
             ProfileScreen(
                 authViewModel = authViewModel,

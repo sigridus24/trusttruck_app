@@ -1,16 +1,16 @@
-#Sat May 09 16:18:51 WAT 2026
-base.0=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
-base.1=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
-base.10=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes3.dex
-base.11=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes4.dex
-base.2=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\15\\classes.dex
-base.3=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\2\\classes.dex
-base.4=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\3\\classes.dex
-base.5=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\4\\classes.dex
-base.6=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\5\\classes.dex
-base.7=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\7\\classes.dex
-base.8=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\global_synthetics_dex\\debug\\mergeDebugGlobalSynthetics\\classes.dex
-base.9=E\:\\map project\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes2.dex
+#Fri May 15 13:48:25 WAT 2026
+base.0=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
+base.1=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
+base.10=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes3.dex
+base.11=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes4.dex
+base.2=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\15\\classes.dex
+base.3=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\2\\classes.dex
+base.4=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\3\\classes.dex
+base.5=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\4\\classes.dex
+base.6=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\5\\classes.dex
+base.7=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\7\\classes.dex
+base.8=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\global_synthetics_dex\\debug\\mergeDebugGlobalSynthetics\\classes.dex
+base.9=C\:\\Users\\Sigridus\\Downloads\\trusttruck_app\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes2.dex
 path.0=classes.dex
 path.1=0/classes.dex
 path.10=classes3.dex

@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.AutoMirrored.Filled.ArrowBack   // C5 fix
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +21,9 @@ import com.valentinesgarage.util.Resource
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * Displays the odometer history for a single vehicle across all workshop visits.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KmHistoryScreen(
@@ -42,7 +45,7 @@ fun KmHistoryScreen(
                 title = { Text("KM History", color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(ArrowBack, contentDescription = "Back", tint = Color.White) // C5
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -50,10 +53,7 @@ fun KmHistoryScreen(
         }
     ) { padding ->
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .padding(16.dp),
+            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,10 +76,7 @@ fun KmHistoryScreen(
                 is Resource.Loading -> Box(modifier = Modifier.fillMaxSize()) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                is Resource.Error -> Text(
-                    state.message,
-                    color = MaterialTheme.colorScheme.error
-                )
+                is Resource.Error -> Text(state.message, color = MaterialTheme.colorScheme.error)
                 is Resource.Success -> {
                     val visits = state.data
                     if (visits.isEmpty()) {
@@ -124,11 +121,7 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "Visit #$visitNumber",
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Text("Visit #$visitNumber", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 if (visit.kmFlagged) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -138,16 +131,10 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            "HIGH KM",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFE65100)
-                        )
+                        Text("HIGH KM", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE65100))
                     }
                 }
             }
-
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Job Card: ${visit.jobCardNumber.ifBlank { visit.id.take(8) }}",
@@ -166,19 +153,13 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
                 )
             }
-
             Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             Spacer(modifier = Modifier.height(8.dp))
-
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 KmCell(label = "Check-in KM", value = "${visit.kmDriven}")
                 KmCell(label = "Check-out KM", value = visit.checkOutKm?.toString() ?: "—")
-                KmCell(
-                    label = "Delta",
-                    value = visit.kmDelta?.let { "+$it km" } ?: "—",
-                    highlight = visit.kmFlagged
-                )
+                KmCell(label = "Delta", value = visit.kmDelta?.let { "+$it km" } ?: "—", highlight = visit.kmFlagged)
             }
         }
     }
