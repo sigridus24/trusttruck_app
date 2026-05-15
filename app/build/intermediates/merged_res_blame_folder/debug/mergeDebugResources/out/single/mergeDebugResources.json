@@ -1,78 +1,58 @@
 [
     {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_dashboard.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_dashboard.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_report.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_report.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_garage.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_garage.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_item_task.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/item_task.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_app_logo.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\app_logo.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_dashboard.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_dashboard.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_fragment_dashboard.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/fragment_dashboard.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\color_trusttruck_bottom_nav_colors.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\color\\trusttruck_bottom_nav_colors.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/menu_menu_main.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/menu/menu_main.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_history.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_history.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_launcher_background.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_launcher_background.xml"
+        "merged": "com.valentinesgarage-debug-75:/drawable_app_logo.xml.flat",
+        "source": "com.valentinesgarage-main-77:/drawable/app_logo.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/menu_bottom_nav_menu.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/menu/bottom_nav_menu.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_launcher_foreground.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_fragment_service.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/fragment_service.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_mechanic.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_mechanic.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_activity_main.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/activity_main.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_launcher_background.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_launcher_background.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_report.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_report.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\mipmap-anydpi-v26\\ic_launcher.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_add_truck.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_add_truck.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_fragment_check_in.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/fragment_check_in.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_bg_status_chip.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\bg_status_chip.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_garage.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_garage.xml"
-    },
-    {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_bg_status_chip.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/bg_status_chip.xml"
-    },
-    {
-        "merged": "com.valentinesgarage.app-debug-74:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/drawable/ic_launcher_foreground.xml"
-    },
-    {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_fragment_reports.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/fragment_reports.xml"
-    },
-    {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_activity_login.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/activity_login.xml"
-    },
-    {
-        "merged": "com.valentinesgarage.app-debug-74:/layout_item_check_in.xml.flat",
-        "source": "com.valentinesgarage.app-main-76:/layout/item_check_in.xml"
+        "merged": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-debug-75:\\drawable_ic_add_truck.xml.flat",
+        "source": "C:\\Users\\raini\\.gradle\\daemon\\9.4.1\\com.valentinesgarage-main-77:\\drawable\\ic_add_truck.xml"
     }
 ]

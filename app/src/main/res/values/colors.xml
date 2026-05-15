@@ -1,10 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1A4FA0</color>
-    <color name="primary_dark">#12357A</color>
-    <color name="accent">#FF6D00</color>
+    <!-- Primary Palette -->
+    <color name="warm_pearl">#F5F4F0</color>
+    <color name="garage_navy">#1C2B4A</color>
+    <color name="engine_orange">#E85D04</color>
+
+    <!-- Navy Shades -->
+    <color name="navy_deep">#0C1D34</color>
+    <color name="navy_primary">#1C2B4A</color>
+    <color name="navy_medium">#2E4370</color>
+    <color name="navy_light">#5A7DB5</color>
+    <color name="navy_pale">#B5D4F4</color>
+
+    <!-- Orange Shades -->
+    <color name="orange_darkest">#9A3A00</color>
+    <color name="orange_dark">#C24A02</color>
+    <color name="orange_primary">#E85D04</color>
+    <color name="orange_light">#FF8C42</color>
+    <color name="orange_pale">#FAEEDA</color>
+
+    <!-- Semantic Aliases -->
+    <color name="primary">@color/garage_navy</color>
+    <color name="primary_dark">@color/navy_deep</color>
+    <color name="accent">@color/engine_orange</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="status_pending">#FF9800</color>
-    <color name="status_completed">#4CAF50</color>
+
+    <!-- Mapped Status Colors for better contrast with Navy text -->
+    <color name="status_pending">@color/orange_pale</color>
+    <color name="status_completed">#C8E6C9</color>
+    <color name="status_awaiting_parts">#FFCDD2</color>
+    <color name="status_in_progress">@color/navy_pale</color>
+    <color name="status_checked_out">#E0E0E0</color>
 </resources>
