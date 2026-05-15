@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage-mergeDebugResources-73:/values-ro/values-ro.xml",
+            "outputFile": "com.valentinesgarage-mergeDebugResources-74:/values-ro/values-ro.xml",
             "map": [
                 {
                     "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\dce7eea386f539d728a50a5723a5092b\\transformed\\jetified-ui-release\\res\\values-ro\\values-ro.xml",

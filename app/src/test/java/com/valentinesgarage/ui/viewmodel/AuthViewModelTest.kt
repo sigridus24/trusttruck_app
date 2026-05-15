@@ -1,10 +1,8 @@
 package com.valentinesgarage.ui.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.lifecycle.Observer
 import com.valentinesgarage.data.model.User
 import com.valentinesgarage.data.repository.AuthRepository
-import com.valentinesgarage.util.Resource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -12,6 +10,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -32,9 +31,6 @@ class AuthViewModelTest {
 
     private lateinit var viewModel: AuthViewModel
 
-    @Mock
-    private lateinit var userObserver: Observer<User?>
-
     @Before
     fun setup() {
         MockitoAnnotations.openMocks(this)
@@ -53,21 +49,17 @@ class AuthViewModelTest {
         val user = User(uid = "123", name = "Test User", email = "test@example.com")
         `when`(repository.getCurrentUserProfile()).thenReturn(user)
         
-        viewModel.currentUser.observeForever(userObserver)
-        
         // When loading user
         viewModel.loadCurrentUser()
         testDispatcher.scheduler.advanceUntilIdle()
         
-        verify(userObserver).onChanged(user)
+        assertEquals(user, viewModel.currentUser.value)
         
         // When logging out
         viewModel.logout()
         
         // Then currentUser should be null
-        verify(userObserver).onChanged(null)
+        assertEquals(null, viewModel.currentUser.value)
         verify(repository).logout()
-        
-        viewModel.currentUser.removeObserver(userObserver)
     }
 }

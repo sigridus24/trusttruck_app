@@ -4,17 +4,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
@@ -25,33 +24,19 @@ import java.util.*
 @Composable
 fun KmHistoryScreen(
     initialPlate: String = "",
-    truckViewModel: TruckViewModel,
-    onNavigateBack: () -> Unit
+    truckViewModel: TruckViewModel
 ) {
     var plate by remember { mutableStateOf(initialPlate.uppercase()) }
-    val kmHistoryState by truckViewModel.kmHistory.observeAsState()
+    val kmHistoryState by truckViewModel.kmHistory.collectAsStateWithLifecycle()
     val sdf = remember { SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()) }
 
     LaunchedEffect(initialPlate) {
         if (initialPlate.isNotBlank()) truckViewModel.loadKmHistory(initialPlate)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("KM History", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -94,16 +79,12 @@ fun KmHistoryScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(visits) { index, visit ->
+                            itemsIndexed(visits, key = { _, visit -> visit.id }) { index, visit ->
                                 KmVisitCard(visit = visit, visitNumber = index + 1, sdf = sdf)
                             }
                         }
                     }
                 }
-                null -> Text(
-                    "Enter a plate number and tap Search",
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                )
             }
         }
     }

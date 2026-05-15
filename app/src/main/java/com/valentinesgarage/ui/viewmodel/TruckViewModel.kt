@@ -8,56 +8,53 @@ import com.valentinesgarage.data.model.User
 import com.valentinesgarage.data.repository.TruckRepository
 import com.valentinesgarage.util.Resource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
  
 class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
  
-    private val _checkInState = MutableLiveData<Resource<String>>()
-    val checkInState: LiveData<Resource<String>> = _checkInState
+    private val _checkInState = MutableStateFlow<Resource<String>?>(null)
+    val checkInState: StateFlow<Resource<String>?> = _checkInState.asStateFlow()
  
-    private val _updateTaskState = MutableLiveData<Resource<Unit>>()
-    val updateTaskState: LiveData<Resource<Unit>> = _updateTaskState
+    private val _updateTaskState = MutableStateFlow<Resource<Unit>?>(null)
+    val updateTaskState: StateFlow<Resource<Unit>?> = _updateTaskState.asStateFlow()
 
-    private val _statusUpdateState = MutableLiveData<Resource<Unit>>()
-    val statusUpdateState: LiveData<Resource<Unit>> = _statusUpdateState
+    private val _statusUpdateState = MutableStateFlow<Resource<Unit>?>(null)
+    val statusUpdateState: StateFlow<Resource<Unit>?> = _statusUpdateState.asStateFlow()
 
-    private val _checkOutState = MutableLiveData<Resource<Unit>>()
-    val checkOutState: LiveData<Resource<Unit>> = _checkOutState
+    private val _checkOutState = MutableStateFlow<Resource<Unit>?>(null)
+    val checkOutState: StateFlow<Resource<Unit>?> = _checkOutState.asStateFlow()
 
-    private val _singleCheckIn = MutableLiveData<Resource<TruckCheckIn>>()
-    val singleCheckIn: LiveData<Resource<TruckCheckIn>> = _singleCheckIn
+    private val _singleCheckIn = MutableStateFlow<Resource<TruckCheckIn>?>(null)
+    val singleCheckIn: StateFlow<Resource<TruckCheckIn>?> = _singleCheckIn.asStateFlow()
 
-    private val _lookupState = MutableLiveData<Resource<TruckCheckIn>>()
-    val lookupState: LiveData<Resource<TruckCheckIn>> = _lookupState
+    private val _lookupState = MutableStateFlow<Resource<TruckCheckIn>?>(null)
+    val lookupState: StateFlow<Resource<TruckCheckIn>?> = _lookupState.asStateFlow()
 
-    private val _mechanics = MutableLiveData<Resource<List<User>>>()
-    val mechanics: LiveData<Resource<List<User>>> = _mechanics
+    private val _mechanics = MutableStateFlow<Resource<List<User>>>(Resource.Loading)
+    val mechanics: StateFlow<Resource<List<User>>> = _mechanics.asStateFlow()
  
-    private val _reportData = MutableLiveData<Resource<Pair<List<TruckCheckIn>,
-                                                            List<ServiceTask>>>>()
-    val reportData: LiveData<Resource<Pair<List<TruckCheckIn>,
-                                          List<ServiceTask>>>> = _reportData
+    private val _reportData = MutableStateFlow<Resource<Pair<List<TruckCheckIn>,
+                                                            List<ServiceTask>>>>(Resource.Loading)
+    val reportData: StateFlow<Resource<Pair<List<TruckCheckIn>,
+                                          List<ServiceTask>>>> = _reportData.asStateFlow()
 
-    private val _filteredCheckIns = MutableLiveData<Resource<List<TruckCheckIn>>>()
-    val filteredCheckIns: LiveData<Resource<List<TruckCheckIn>>> = _filteredCheckIns
+    private val _filteredCheckIns = MutableStateFlow<Resource<List<TruckCheckIn>>>(Resource.Loading)
+    val filteredCheckIns: StateFlow<Resource<List<TruckCheckIn>>> = _filteredCheckIns.asStateFlow()
 
-    private val _kmHistory = MutableLiveData<Resource<List<TruckCheckIn>>>()
-    val kmHistory: LiveData<Resource<List<TruckCheckIn>>> = _kmHistory
+    private val _kmHistory = MutableStateFlow<Resource<List<TruckCheckIn>>>(Resource.Loading)
+    val kmHistory: StateFlow<Resource<List<TruckCheckIn>>> = _kmHistory.asStateFlow()
 
-    private val filterParams = MutableStateFlow(FilterParams())
+    private val _filterParams = MutableStateFlow(FilterParams())
  
     /** Observe live check-in list with filters */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val checkIns: LiveData<List<TruckCheckIn>> = filterParams.flatMapLatest { params ->
+    val checkIns: StateFlow<Resource<List<TruckCheckIn>>> = _filterParams.flatMapLatest { params ->
         repository.getCheckInsFlow(params)
-    }.asLiveData()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Resource.Loading)
  
     /** Observe tasks for a check-in */
-    fun getTasksForCheckIn(checkInId: String): LiveData<List<ServiceTask>> = liveData {
-        repository.getTasksFlow(checkInId).collect { emit(it) }
-    }
+    fun getTasksForCheckIn(checkInId: String): Flow<List<ServiceTask>> = repository.getTasksFlow(checkInId)
  
     fun checkInTruck(checkIn: TruckCheckIn) {
         _checkInState.value = Resource.Loading
@@ -102,7 +99,6 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
     ) {
         _checkOutState.value = Resource.Loading
         viewModelScope.launch {
-            // We need the check-in KM to compute the delta.
             val current = repository.getCheckInById(checkInId)
             val checkInKm = if (current is Resource.Success) current.data.kmDriven else 0L
             _checkOutState.value = repository.updateCheckOut(
@@ -112,7 +108,7 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
     }
 
     fun applyFilters(params: FilterParams) {
-        filterParams.value = params
+        _filterParams.value = params
         _filteredCheckIns.value = Resource.Loading
         viewModelScope.launch {
             _filteredCheckIns.value = repository.getFilteredCheckIns(params)
@@ -121,7 +117,7 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
 
     fun clearFilters() {
         val params = FilterParams()
-        filterParams.value = params
+        _filterParams.value = params
         applyFilters(params)
     }
 
@@ -149,6 +145,16 @@ class TruckViewModel(private val repository: TruckRepository) : ViewModel() {
             } else {
                 _reportData.value = Resource.Error("Failed to load report data")
             }
+        }
+    }
+
+    private val _addTaskState = MutableStateFlow<Resource<Unit>?>(null)
+    val addTaskState: StateFlow<Resource<Unit>?> = _addTaskState.asStateFlow()
+
+    fun addCustomTask(checkInId: String, taskName: String) {
+        if (taskName.isBlank()) return
+        viewModelScope.launch {
+            _addTaskState.value = repository.addCustomTask(checkInId, taskName)
         }
     }
 }

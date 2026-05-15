@@ -18,6 +18,9 @@ private val LightColorScheme = lightColorScheme(
     onBackground = GarageNavy,
     surface = Color.White,
     onSurface = GarageNavy,
+    surfaceVariant = WarmPearl,
+    onSurfaceVariant = GarageNavy,
+    outline = NavyLight,
     error = ErrorRed,
     onError = Color.White,
     errorContainer = ErrorPale,
@@ -30,6 +33,7 @@ fun TrustTruckTheme(
 ) {
     MaterialTheme(
         colorScheme = LightColorScheme,
+        typography = TrustTruckTypography,
         content = content
     )
 }
