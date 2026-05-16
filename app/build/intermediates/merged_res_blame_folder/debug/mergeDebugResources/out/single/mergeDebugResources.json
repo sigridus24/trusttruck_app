@@ -1,54 +1,54 @@
 [
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_app_logo.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/app_logo.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_launcher_foreground.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_dashboard.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_dashboard.xml"
+        "merged": "com.valentinesgarage-debug-74:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.valentinesgarage-main-76:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_launcher_background.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_launcher_background.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_garage.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_garage.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_garage.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_garage.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_bg_status_chip.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/bg_status_chip.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_app_logo.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/app_logo.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_history.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_history.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_mechanic.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_mechanic.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/color_trusttruck_bottom_nav_colors.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/color/trusttruck_bottom_nav_colors.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_history.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_history.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_launcher_background.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_launcher_foreground.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_add_truck.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_add_truck.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_add_truck.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_add_truck.xml"
+        "merged": "com.valentinesgarage-debug-74:/color_trusttruck_bottom_nav_colors.xml.flat",
+        "source": "com.valentinesgarage-main-76:/color/trusttruck_bottom_nav_colors.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_mechanic.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_mechanic.xml"
+        "merged": "com.valentinesgarage-debug-74:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.valentinesgarage-main-76:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_bg_status_chip.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/bg_status_chip.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_dashboard.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_dashboard.xml"
     },
     {
-        "merged": "com.valentinesgarage.app-debug-75:/drawable_ic_report.xml.flat",
-        "source": "com.valentinesgarage.app-main-77:/drawable/ic_report.xml"
+        "merged": "com.valentinesgarage-debug-74:/drawable_ic_report.xml.flat",
+        "source": "com.valentinesgarage-main-76:/drawable/ic_report.xml"
     }
 ]

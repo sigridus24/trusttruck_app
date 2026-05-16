@@ -4,13 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import com.valentinesgarage.util.Resource
 fun CheckInScreen(
     truckViewModel: TruckViewModel,
     authViewModel: AuthViewModel,
+    onShowSnackbar: suspend (String) -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
     var plate by remember { mutableStateOf("") }
@@ -50,6 +52,7 @@ fun CheckInScreen(
 
     LaunchedEffect(checkInState) {
         if (checkInState is Resource.Success) {
+            onShowSnackbar("Truck checked in successfully!")
             onNavigateBack()
         }
     }
@@ -65,25 +68,11 @@ fun CheckInScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Check-In Truck", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
-        Column(
+    Column(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (currentUser?.role != "ADMIN") {
@@ -95,132 +84,200 @@ fun CheckInScreen(
                 )
             } else {
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = plate,
-                        onValueChange = { plate = it.uppercase() },
-                        label = { Text("Truck Registration Plate *") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    IconButton(
-                        onClick = { truckViewModel.lookupPlate(plate) },
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Search, contentDescription = "Lookup Plate", tint = MaterialTheme.colorScheme.secondary)
+                var vehicleInfoExpanded by remember { mutableStateOf(true) }
+                var driverInfoExpanded by remember { mutableStateOf(true) }
+                var serviceInfoExpanded by remember { mutableStateOf(true) }
+
+                // Vehicle Info Card
+                Card(
+                    modifier = Modifier.fillMaxWidth().animateContentSize(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    onClick = { vehicleInfoExpanded = !vehicleInfoExpanded }
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "Vehicle Info",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 18.sp,
+                            modifier = Modifier.padding(bottom = if (vehicleInfoExpanded) 16.dp else 0.dp)
+                        )
+                        if (vehicleInfoExpanded) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedTextField(
+                                    value = plate,
+                                    onValueChange = { plate = it.uppercase() },
+                                    label = { Text("Truck Registration Plate *") },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true
+                                )
+                                IconButton(
+                                    onClick = { truckViewModel.lookupPlate(plate) },
+                                    modifier = Modifier.padding(start = 8.dp, top = 8.dp)
+                                ) {
+                                    Icon(Icons.Default.Search, contentDescription = "Lookup Plate", tint = MaterialTheme.colorScheme.secondary)
+                                }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                                OutlinedTextField(
+                                    value = make,
+                                    onValueChange = { make = it },
+                                    label = { Text("Make") },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = model,
+                                    onValueChange = { model = it },
+                                    label = { Text("Model") },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = make,
-                        onValueChange = { make = it },
-                        label = { Text("Make") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = model,
-                        onValueChange = { model = it },
-                        label = { Text("Model") },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                OutlinedTextField(
-                    value = driver,
-                    onValueChange = { driver = it },
-                    label = { Text("Driver Name *") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                OutlinedTextField(
-                    value = ownerPhone,
-                    onValueChange = { ownerPhone = it },
-                    label = { Text("Owner Contact Number") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
-                )
-
-                OutlinedTextField(
-                    value = km,
-                    onValueChange = { km = it },
-                    label = { Text("Kilometers Driven *") },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                    isError = km.isNotEmpty() && km.toLongOrNull() == null
-                )
-
-                OutlinedTextField(
-                    value = estimatedTime,
-                    onValueChange = { estimatedTime = it },
-                    label = { Text("Estimated Completion Time (e.g. 4 hours)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Text("Vehicle Condition *", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                ExposedDropdownMenuBox(
-                    expanded = conditionExpanded,
-                    onExpandedChange = { conditionExpanded = !conditionExpanded }
+                // Driver Info Card
+                Card(
+                    modifier = Modifier.fillMaxWidth().animateContentSize(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    onClick = { driverInfoExpanded = !driverInfoExpanded }
                 ) {
-                    OutlinedTextField(
-                        value = selectedCondition,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = conditionExpanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(
-                        expanded = conditionExpanded,
-                        onDismissRequest = { conditionExpanded = false }
-                    ) {
-                        conditions.forEach { condition ->
-                            DropdownMenuItem(
-                                text = { Text(condition) },
-                                onClick = {
-                                    selectedCondition = condition
-                                    conditionExpanded = false
-                                }
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "Driver Info",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 18.sp,
+                            modifier = Modifier.padding(bottom = if (driverInfoExpanded) 16.dp else 0.dp)
+                        )
+                        if (driverInfoExpanded) {
+                            OutlinedTextField(
+                                value = driver,
+                                onValueChange = { driver = it },
+                                label = { Text("Driver Name *") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            OutlinedTextField(
+                                value = ownerPhone,
+                                onValueChange = { ownerPhone = it },
+                                label = { Text("Owner Contact Number") },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
                             )
                         }
                     }
                 }
 
-                Text("Fuel Level *", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                ExposedDropdownMenuBox(
-                    expanded = fuelExpanded,
-                    onExpandedChange = { fuelExpanded = !fuelExpanded }
+                // Service Info Card
+                Card(
+                    modifier = Modifier.fillMaxWidth().animateContentSize(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    onClick = { serviceInfoExpanded = !serviceInfoExpanded }
                 ) {
-                    OutlinedTextField(
-                        value = selectedFuel,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fuelExpanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(
-                        expanded = fuelExpanded,
-                        onDismissRequest = { fuelExpanded = false }
-                    ) {
-                        fuelLevels.forEach { level ->
-                            DropdownMenuItem(
-                                text = { Text(level) },
-                                onClick = {
-                                    selectedFuel = level
-                                    fuelExpanded = false
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "Service Info",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 18.sp,
+                            modifier = Modifier.padding(bottom = if (serviceInfoExpanded) 16.dp else 0.dp)
+                        )
+                        if (serviceInfoExpanded) {
+                            OutlinedTextField(
+                                value = km,
+                                onValueChange = { km = it },
+                                label = { Text("Kilometers Driven *") },
+                                modifier = Modifier.fillMaxWidth(),
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                                isError = km.isNotEmpty() && km.toLongOrNull() == null
+                            )
+
+                            OutlinedTextField(
+                                value = estimatedTime,
+                                onValueChange = { estimatedTime = it },
+                                label = { Text("Estimated Completion Time (e.g. 4 hours)") },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Vehicle Condition *", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            ExposedDropdownMenuBox(
+                                expanded = conditionExpanded,
+                                onExpandedChange = { conditionExpanded = !conditionExpanded }
+                            ) {
+                                OutlinedTextField(
+                                    value = selectedCondition,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = conditionExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(
+                                    expanded = conditionExpanded,
+                                    onDismissRequest = { conditionExpanded = false }
+                                ) {
+                                    conditions.forEach { condition ->
+                                        DropdownMenuItem(
+                                            text = { Text(condition) },
+                                            onClick = {
+                                                selectedCondition = condition
+                                                conditionExpanded = false
+                                            }
+                                        )
+                                    }
                                 }
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Fuel Level *", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            ExposedDropdownMenuBox(
+                                expanded = fuelExpanded,
+                                onExpandedChange = { fuelExpanded = !fuelExpanded }
+                            ) {
+                                OutlinedTextField(
+                                    value = selectedFuel,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fuelExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(
+                                    expanded = fuelExpanded,
+                                    onDismissRequest = { fuelExpanded = false }
+                                ) {
+                                    fuelLevels.forEach { level ->
+                                        DropdownMenuItem(
+                                            text = { Text(level) },
+                                            onClick = {
+                                                selectedFuel = level
+                                                fuelExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            OutlinedTextField(
+                                value = conditionNotes,
+                                onValueChange = { if (it.length <= 500) conditionNotes = it },
+                                label = { Text("Condition Details / Visible Damage") },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                minLines = 3,
+                                supportingText = { Text("${conditionNotes.length} / 500") }
                             )
                         }
                     }
                 }
 
-                OutlinedTextField(
-                    value = conditionNotes,
-                    onValueChange = { if (it.length <= 500) conditionNotes = it },
-                    label = { Text("Condition Details / Visible Damage") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    supportingText = { Text("${conditionNotes.length} / 500") }
-                )
+                Spacer(modifier = Modifier.height(16.dp))
 
                 if (checkInState is Resource.Loading) {
                     CircularProgressIndicator(
@@ -246,12 +303,12 @@ fun CheckInScreen(
                             )
                             truckViewModel.checkInTruck(checkIn)
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                         enabled = plate.isNotBlank() && driver.isNotBlank() && km.toLongOrNull() != null
                     ) {
-                        Text("CHECK IN TRUCK", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Check In Truck", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
 
@@ -259,10 +316,9 @@ fun CheckInScreen(
                     Text(
                         text = (checkInState as Resource.Error).message,
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
                     )
                 }
-            }
         }
     }
 }

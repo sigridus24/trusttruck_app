@@ -19,17 +19,17 @@ class AuthViewModel(
     private val loginUseCase: LoginUseCase = LoginUseCase(repository)
 ) : ViewModel() {
 
-    private val _loginState = MutableLiveData<Resource<User>>()
+    private val _loginState = MutableLiveData<Resource<User>?>()
     /** Holds the result of the most recent login attempt. */
-    val loginState: LiveData<Resource<User>> = _loginState
+    val loginState: LiveData<Resource<User>?> = _loginState
 
-    private val _registrationState = MutableLiveData<Resource<String>>()
+    private val _registrationState = MutableLiveData<Resource<String>?>()
     /** Holds the result of the most recent mechanic registration. */
-    val registrationState: LiveData<Resource<String>> = _registrationState
+    val registrationState: LiveData<Resource<String>?> = _registrationState
 
-    private val _updateProfileState = MutableLiveData<Resource<Unit>>()
+    private val _updateProfileState = MutableLiveData<Resource<Unit>?>()
     /** Holds the result of the most recent profile update. */
-    val updateProfileState: LiveData<Resource<Unit>> = _updateProfileState
+    val updateProfileState: LiveData<Resource<Unit>?> = _updateProfileState
 
     private val _currentUser = MutableLiveData<User?>()
     /** The currently authenticated user's profile, or null if not logged in. */
@@ -89,6 +89,12 @@ class AuthViewModel(
         }
     }
 
-    /** Signs the current user out of Firebase Auth. */
-    fun logout() = repository.logout()
+    /** Signs the current user out of Firebase Auth and clears state. */
+    fun logout() {
+        repository.logout()
+        _currentUser.value = null
+        _loginState.value = null
+        _registrationState.value = null
+        _updateProfileState.value = null
+    }
 }

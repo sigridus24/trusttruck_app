@@ -1,13 +1,15 @@
 package com.valentinesgarage.ui.reports
 
 import android.app.DatePickerDialog
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.AutoMirrored.Filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -17,9 +19,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.firebase.Timestamp
 import com.valentinesgarage.data.model.FilterParams
+import com.valentinesgarage.ui.components.EmptyState
 import com.valentinesgarage.ui.dashboard.CheckInCard
+import androidx.compose.material.icons.filled.Assignment
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
 import java.text.SimpleDateFormat
@@ -35,7 +40,7 @@ import java.util.*
 @Composable
 fun ReportsScreen(
     truckViewModel: TruckViewModel,
-    onNavigateBack: () -> Unit
+    innerPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
@@ -49,6 +54,9 @@ fun ReportsScreen(
 
     val filteredState by truckViewModel.filteredCheckIns.observeAsState()
     val mechanicsState by truckViewModel.mechanics.observeAsState()
+
+    var showBottomSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     // Load all data on first composition
     LaunchedEffect(Unit) {
@@ -75,186 +83,178 @@ fun ReportsScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Reports", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        // C5 fix: AutoMirrored replaces deprecated Icons.Default.ArrowBack
-                        Icon(ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
+        modifier = Modifier.padding(innerPadding).fillMaxSize()
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
 
             // ── Filter card ───────────────────────────────────────────────────
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            // Filter Trigger Button
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Text(
+                    text = "Reports",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                FilledTonalButton(onClick = { showBottomSheet = true }) {
+                    Icon(Icons.Default.Search, contentDescription = "Filter", modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Filter")
+                }
+            }
+
+            if (showBottomSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showBottomSheet = false },
+                    sheetState = sheetState,
+                    containerColor = Color.White
                 ) {
-                    Text(
-                        "Filter Reports",
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    // Plate filter
-                    OutlinedTextField(
-                        value = plateSearch,
-                        onValueChange = { plateSearch = it.uppercase() },
-                        label = { Text("License Plate") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        trailingIcon = {
-                            if (plateSearch.isNotEmpty()) {
-                                IconButton(onClick = { plateSearch = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear plate")
-                                }
-                            }
-                        }
-                    )
-
-                    // Date range — DatePickerDialog buttons (U4)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Column(
+                        modifier = Modifier.padding(16.dp).padding(bottom = 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = { showDatePicker(startDate) { startDate = it; dateError = null } },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                Icons.Default.DateRange,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (startDate != null) sdf.format(startDate!!) else "From date",
-                                maxLines = 1
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { showDatePicker(endDate) { endDate = it; dateError = null } },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                Icons.Default.DateRange,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (endDate != null) sdf.format(endDate!!) else "To date",
-                                maxLines = 1
-                            )
-                        }
-                    }
-                    if (startDate != null || endDate != null) {
-                        TextButton(onClick = { startDate = null; endDate = null }) {
-                            Text("Clear dates", color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-
-                    // Mechanic dropdown (F3 — replaces raw UID text field)
-                    val mechanics = if (mechanicsState is Resource.Success)
-                        (mechanicsState as Resource.Success).data else emptyList()
-
-                    ExposedDropdownMenuBox(
-                        expanded = mechanicExpanded,
-                        onExpandedChange = { mechanicExpanded = !mechanicExpanded }
-                    ) {
-                        OutlinedTextField(
-                            value = selectedMechanic?.name ?: "All mechanics",
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text("Filter by Mechanic") },
-                            modifier = Modifier.fillMaxWidth().menuAnchor(),
-                            trailingIcon = {
-                                Row {
-                                    if (selectedMechanic != null) {
-                                        IconButton(onClick = { selectedMechanic = null }) {
-                                            Icon(Icons.Default.Clear, contentDescription = "Clear mechanic")
-                                        }
-                                    }
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = mechanicExpanded)
-                                }
-                            }
+                        Text(
+                            "Filter Reports",
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 18.sp
                         )
-                        ExposedDropdownMenu(
-                            expanded = mechanicExpanded,
-                            onDismissRequest = { mechanicExpanded = false }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DropdownMenuItem(
-                                text = { Text("All mechanics") },
-                                onClick = { selectedMechanic = null; mechanicExpanded = false }
+                            OutlinedTextField(
+                                value = plateSearch,
+                                onValueChange = { plateSearch = it.uppercase() },
+                                label = { Text("Plate") },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                             )
-                            mechanics.forEach { mech ->
-                                DropdownMenuItem(
-                                    text = { Text(mech.name) },
-                                    onClick = { selectedMechanic = mech; mechanicExpanded = false }
+                            OutlinedButton(
+                                onClick = { showDatePicker(startDate) { startDate = it; dateError = null } },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Text(if (startDate != null) sdf.format(startDate!!) else "From", fontSize = 12.sp)
+                            }
+                            OutlinedButton(
+                                onClick = { showDatePicker(endDate) { endDate = it; dateError = null } },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Text(if (endDate != null) sdf.format(endDate!!) else "To", fontSize = 12.sp)
+                            }
+                        }
+
+                        if (dateError != null) {
+                            Text(dateError!!, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                        }
+
+                        val mechanics = if (mechanicsState is Resource.Success)
+                            (mechanicsState as Resource.Success).data else emptyList()
+
+                        androidx.compose.foundation.lazy.LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            item {
+                                FilterChip(
+                                    selected = selectedMechanic == null,
+                                    onClick = { selectedMechanic = null },
+                                    label = { Text("All", fontSize = 12.sp) }
+                                )
+                            }
+                            items(mechanics) { mech ->
+                                FilterChip(
+                                    selected = selectedMechanic == mech,
+                                    onClick = { selectedMechanic = mech },
+                                    label = { Text(mech.name, fontSize = 12.sp) }
                                 )
                             }
                         }
-                    }
 
-                    if (dateError != null) {
-                        Text(dateError!!, color = MaterialTheme.colorScheme.error)
-                    }
+                        // Summary / Mini Visualization
+                        if (filteredState is Resource.Success) {
+                            val data = (filteredState as Resource.Success).data
+                            val completedCount = data.count { it.status == "COMPLETE" || it.status == "CHECKED_OUT" }
+                            val totalCount = data.size
+                            val progress = if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
+                            
+                            val animatedProgress by animateFloatAsState(
+                                targetValue = progress,
+                                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                                label = "progress"
+                            )
 
-                    // Action buttons
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                plateSearch      = ""
-                                selectedMechanic = null
-                                startDate        = null
-                                endDate          = null
-                                dateError        = null
-                                truckViewModel.clearFilters()
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Clear")
-                        }
-                        Button(
-                            onClick = {
-                                // Validate date range order
-                                if (startDate != null && endDate != null && startDate!!.after(endDate)) {
-                                    dateError = "\"From\" date must be before \"To\" date"
-                                    return@Button
-                                }
-                                val endCal = endDate?.let { d ->
-                                    Calendar.getInstance().apply {
-                                        time = d
-                                        set(Calendar.HOUR_OF_DAY, 23)
-                                        set(Calendar.MINUTE, 59)
-                                        set(Calendar.SECOND, 59)
-                                    }.time
-                                }
-                                val params = FilterParams(
-                                    plate      = plateSearch.ifBlank { null },
-                                    employeeId = selectedMechanic?.uid,
-                                    startDate  = startDate?.let { Timestamp(it) },
-                                    endDate    = endCal?.let { Timestamp(it) }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Completion: $completedCount/$totalCount", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                                LinearProgressIndicator(
+                                    progress = { animatedProgress },
+                                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp).height(8.dp),
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                                 )
-                                truckViewModel.applyFilters(params)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                                Text("${(progress * 100).toInt()}%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Apply", color = Color.White)
+                            OutlinedButton(
+                                onClick = {
+                                    plateSearch = ""
+                                    selectedMechanic = null
+                                    startDate = null
+                                    endDate = null
+                                    dateError = null
+                                    truckViewModel.clearFilters()
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Clear")
+                            }
+                            Button(
+                                onClick = {
+                                    if (startDate != null && endDate != null && startDate!!.after(endDate)) {
+                                        dateError = "Invalid date range"
+                                        return@Button
+                                    }
+                                    val endCal = endDate?.let { d ->
+                                        Calendar.getInstance().apply {
+                                            time = d
+                                            set(Calendar.HOUR_OF_DAY, 23)
+                                            set(Calendar.MINUTE, 59)
+                                            set(Calendar.SECOND, 59)
+                                        }.time
+                                    }
+                                    val params = FilterParams(
+                                        plate = plateSearch.ifBlank { null },
+                                        employeeId = selectedMechanic?.uid,
+                                        startDate = startDate?.let { Timestamp(it) },
+                                        endDate = endCal?.let { Timestamp(it) }
+                                    )
+                                    truckViewModel.applyFilters(params)
+                                    showBottomSheet = false
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                            ) {
+                                Text("Apply", color = Color.White)
+                            }
                         }
                     }
                 }
@@ -273,23 +273,27 @@ fun ReportsScreen(
                     )
                     is Resource.Success -> {
                         if (state.data.isEmpty()) {
-                            Text(
-                                text = "No records match the applied filters",
-                                modifier = Modifier.align(Alignment.Center),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                            EmptyState(
+                                message = "No records match the applied filters",
+                                icon = Icons.Default.Assignment
                             )
                         } else {
                             LazyColumn(
                                 contentPadding = PaddingValues(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                items(state.data) { item ->
-                                    CheckInCard(
-                                        item = item,
-                                        isAdmin = false,
-                                        onClick = {},
-                                        onCheckOutClick = {}
-                                    )
+                                items(
+                                    items = state.data,
+                                    key = { it.id }
+                                ) { item ->
+                                    Box(modifier = Modifier.animateItem()) {
+                                        CheckInCard(
+                                            item = item,
+                                            isAdmin = false,
+                                            onClick = { _, _ -> },
+                                            onCheckOutClick = { _ -> }
+                                        )
+                                    }
                                 }
                             }
                         }

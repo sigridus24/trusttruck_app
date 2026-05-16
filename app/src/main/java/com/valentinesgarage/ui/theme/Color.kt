@@ -21,3 +21,10 @@ val ErrorRed = Color(0xFFD32F2F)
 val ErrorPale = Color(0xFFFFCDD2)
 val NeutralGrey = Color(0xFF757575)
 val NeutralPale = Color(0xFFE0E0E0)
+
+// M3 Surface Tonal Roles
+val SurfaceContainerLowest = Color(0xFFFFFFFF)
+val SurfaceContainerLow = Color(0xFFF7F6F2)
+val SurfaceContainer = Color(0xFFF5F4F0) // Matches WarmPearl
+val SurfaceContainerHigh = Color(0xFFEBEAE5)
+val SurfaceContainerHighest = Color(0xFFE6E5E0)

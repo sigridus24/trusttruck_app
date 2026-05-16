@@ -13,7 +13,13 @@ data class ServiceTask(
     var completedBy: String = "",
     var completedByName: String = "",
     var completedAt: Timestamp? = null
-)
+) {
+    // Alias for Firestore if it uses 'completed' instead of 'isCompleted'
+    @PropertyName("completed")
+    fun setCompletedAlias(value: Boolean) {
+        this.isCompleted = value
+    }
+}
  
 
 object DefaultTasks {

@@ -1,10 +1,16 @@
 package com.valentinesgarage.ui.service
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -27,11 +33,43 @@ fun ServiceScreen(
     truckPlate: String,
     truckViewModel: TruckViewModel,
     authViewModel: AuthViewModel,
+    onShowSnackbar: suspend (String) -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
     val tasks by truckViewModel.getTasksForCheckIn(checkInId).observeAsState(emptyList())
     val singleCheckInRes by truckViewModel.singleCheckIn.observeAsState()
     val user by authViewModel.currentUser.observeAsState()
+
+    val updateTaskState by truckViewModel.updateTaskState.observeAsState()
+    val statusUpdateState by truckViewModel.statusUpdateState.observeAsState()
+
+    LaunchedEffect(updateTaskState) {
+        if (updateTaskState is Resource.Success) {
+            onShowSnackbar("Task updated")
+        }
+    }
+
+    LaunchedEffect(statusUpdateState) {
+        if (statusUpdateState is Resource.Success) {
+            onShowSnackbar("Vehicle status updated")
+        }
+    }
+
+    val progress by remember(tasks) {
+        derivedStateOf {
+            val done = tasks.count { it.isCompleted }
+            val total = tasks.size
+            if (total > 0) done.toFloat() / total.toFloat() else 0f
+        }
+    }
+
+    val progressText by remember(tasks) {
+        derivedStateOf {
+            val done = tasks.count { it.isCompleted }
+            val total = tasks.size
+            "Progress: $done / $total tasks done"
+        }
+    }
     
     var showStartWorkDialog by remember { mutableStateOf(false) }
     var showAwaitingPartsDialog by remember { mutableStateOf(false) }
@@ -41,38 +79,27 @@ fun ServiceScreen(
         truckViewModel.getCheckInById(checkInId)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Service: $truckPlate", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
             if (singleCheckInRes is Resource.Loading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondary)
             }
 
 
             Column(modifier = Modifier.padding(16.dp)) {
-                val done = tasks.count { it.isCompleted }
-                val total = tasks.size
-                val percentage = if (total > 0) done.toFloat() / total.toFloat() else 0f
-                
                 Text(
-                    text = "Progress: $done / $total tasks done",
+                    text = progressText,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 
+                val animatedProgress by animateFloatAsState(
+                    targetValue = progress,
+                    animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                    label = "progress"
+                )
+
                 LinearProgressIndicator(
-                    progress = percentage,
+                    progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
@@ -99,22 +126,27 @@ fun ServiceScreen(
                 contentPadding = PaddingValues(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(tasks) { task ->
-                    TaskCard(
-                        task = task,
-                        onToggle = { 
-                            val updated = task.copy(
-                                isCompleted = !task.isCompleted,
-                                completedBy = user?.uid ?: "",
-                                completedByName = user?.name ?: "Unknown"
-                            )
-                            truckViewModel.updateTask(updated)
-                        },
-                        onSaveNote = { note ->
-                            val updated = task.copy(notes = note)
-                            truckViewModel.updateTask(updated)
-                        }
-                    )
+                items(
+                    items = tasks,
+                    key = { it.id }
+                ) { task ->
+                    Box(modifier = Modifier.animateItem()) {
+                        TaskCard(
+                            task = task,
+                            onToggle = { 
+                                val updated = task.copy(
+                                    isCompleted = !task.isCompleted,
+                                    completedBy = user?.uid ?: "",
+                                    completedByName = user?.name ?: "Unknown"
+                                )
+                                truckViewModel.updateTask(updated)
+                            },
+                            onSaveNote = { note ->
+                                val updated = task.copy(notes = note)
+                                truckViewModel.updateTask(updated)
+                            }
+                        )
+                    }
                 }
             }
 
@@ -129,7 +161,6 @@ fun ServiceScreen(
                 )
             }
         }
-    }
 
 
     if (showStartWorkDialog) {
@@ -190,8 +221,21 @@ fun TaskCard(
 ) {
     var note by remember(task.notes) { mutableStateOf(task.notes) }
     
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.98f else 1f,
+        animationSpec = spring(
+            stiffness = Spring.StiffnessMedium,
+            dampingRatio = Spring.DampingRatioNoBouncy
+        ),
+        label = "task_card_scale"
+    )
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().scale(scale),
+        onClick = onToggle,
+        interactionSource = interactionSource,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {

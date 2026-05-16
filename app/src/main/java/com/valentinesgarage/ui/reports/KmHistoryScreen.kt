@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.AutoMirrored.Filled.ArrowBack   // C5 fix
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,7 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.valentinesgarage.ui.components.EmptyState
 import com.valentinesgarage.data.model.TruckCheckIn
+import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.Search
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
 import java.text.SimpleDateFormat
@@ -39,21 +42,8 @@ fun KmHistoryScreen(
         if (initialPlate.isNotBlank()) truckViewModel.loadKmHistory(initialPlate)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("KM History", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(ArrowBack, contentDescription = "Back", tint = Color.White) // C5
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
+    Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -80,9 +70,9 @@ fun KmHistoryScreen(
                 is Resource.Success -> {
                     val visits = state.data
                     if (visits.isEmpty()) {
-                        Text(
-                            "No visits found for plate \"$plate\"",
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                        EmptyState(
+                            message = "No visits found for plate \"$plate\"",
+                            icon = Icons.Default.Timeline
                         )
                     } else {
                         Text(
@@ -91,17 +81,21 @@ fun KmHistoryScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(visits) { index, visit ->
-                                KmVisitCard(visit = visit, visitNumber = index + 1, sdf = sdf)
+                            itemsIndexed(
+                                items = visits,
+                                key = { _, visit -> visit.id }
+                            ) { index, visit ->
+                                Box(modifier = Modifier.animateItem()) {
+                                    KmVisitCard(visit = visit, visitNumber = index + 1, sdf = sdf)
+                                }
                             }
                         }
                     }
                 }
-                null -> Text(
-                    "Enter a plate number and tap Search",
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                null -> EmptyState(
+                    message = "Enter a plate number and tap Search",
+                    icon = Icons.Default.Search
                 )
-            }
         }
     }
 }
@@ -142,7 +136,7 @@ private fun KmVisitCard(visit: TruckCheckIn, visitNumber: Int, sdf: SimpleDateFo
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
             )
             Text(
-                "Check-in:  ${sdf.format(visit.checkInTime.toDate())}",
+                "Check-in:  ${visit.checkInTime.let { sdf.format(it.toDate()) } ?: "—"}",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
             )

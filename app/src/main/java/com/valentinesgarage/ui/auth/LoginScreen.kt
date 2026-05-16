@@ -1,6 +1,14 @@
 package com.valentinesgarage.ui.auth
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +50,27 @@ fun LoginScreen(
         }
     }
 
+    // Logo animations
+    var logoVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        logoVisible = true
+    }
+    val logoScale by animateFloatAsState(
+        targetValue = if (logoVisible) 1f else 0.85f,
+        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioNoBouncy),
+        label = "logo_scale"
+    )
+    val logoAlpha by animateFloatAsState(targetValue = if (logoVisible) 1f else 0f, animationSpec = tween(600))
+
+    val emailInteractionSource = remember { MutableInteractionSource() }
+    val passwordInteractionSource = remember { MutableInteractionSource() }
+    val isEmailFocused by emailInteractionSource.collectIsFocusedAsState()
+    val isPasswordFocused by passwordInteractionSource.collectIsFocusedAsState()
+
+    val buttonInteractionSource = remember { MutableInteractionSource() }
+    val isButtonPressed by buttonInteractionSource.collectIsPressedAsState()
+    val buttonElevation by animateDpAsState(targetValue = if (isButtonPressed) 8.dp else 2.dp)
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -53,9 +84,12 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.app_logo), // Using the high-quality Vector XML logo
+                painter = painterResource(id = R.drawable.app_logo),
                 contentDescription = "App Logo",
-                modifier = Modifier.size(180.dp)
+                modifier = Modifier
+                    .size(180.dp)
+                    .scale(logoScale)
+                    .alpha(logoAlpha)
             )
 
             Text(
@@ -63,7 +97,7 @@ fun LoginScreen(
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = 16.dp).alpha(logoAlpha)
             )
 
             OutlinedTextField(
@@ -74,11 +108,14 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(top = 48.dp),
                 singleLine = true,
+                interactionSource = emailInteractionSource,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = MaterialTheme.colorScheme.primary,
                     unfocusedTextColor = MaterialTheme.colorScheme.primary,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.primary
+                    focusedLabelColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.primary,
+                    focusedBorderColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )
             )
 
@@ -90,6 +127,7 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(top = 16.dp),
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                interactionSource = passwordInteractionSource,
                 trailingIcon = {
                     val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -100,19 +138,26 @@ fun LoginScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = MaterialTheme.colorScheme.primary,
                     unfocusedTextColor = MaterialTheme.colorScheme.primary,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.primary
+                    focusedLabelColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.primary,
+                    focusedBorderColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )
             )
 
             Button(
                 onClick = { viewModel.login(email, password) },
+                interactionSource = buttonInteractionSource,
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = buttonElevation,
+                    pressedElevation = buttonElevation
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 32.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                 enabled = loginState !is Resource.Loading,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
             ) {
                 if (loginState is Resource.Loading) {
                     CircularProgressIndicator(
@@ -121,7 +166,7 @@ fun LoginScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("LOGIN", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Log in", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -135,3 +180,4 @@ fun LoginScreen(
         }
     }
 }
+

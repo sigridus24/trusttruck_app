@@ -79,7 +79,7 @@ class TruckRepository {
 
         val listener = query.addSnapshotListener { snap, err ->
             if (err != null) { 
-                Timber.e(err, "Error fetching check-ins")
+                Timber.e(err, "Error fetching check-ins. If this is a 'FAILED_PRECONDITION', you likely need to create a Firestore index. Check the logcat for a URL.")
                 close(err)
                 return@addSnapshotListener 
             }
@@ -209,7 +209,7 @@ class TruckRepository {
             val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
             Resource.Success(list)
         } catch (e: Exception) {
-            Timber.e(e)
+            Timber.e(e, "Failed to fetch vehicle history. Check index requirements.")
             Resource.Error(e.message ?: "Failed to fetch vehicle history")
         }
     }
@@ -240,7 +240,7 @@ class TruckRepository {
             val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
             Resource.Success(list)
         } catch (e: Exception) {
-            Timber.e(e)
+            Timber.e(e, "Failed to filter check-ins. If this is a 'FAILED_PRECONDITION', you likely need to create a Firestore index. Check the logcat for a URL.")
             Resource.Error(e.message ?: "Failed to filter check-ins")
         }
     }

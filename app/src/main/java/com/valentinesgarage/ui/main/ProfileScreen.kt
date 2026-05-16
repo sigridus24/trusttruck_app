@@ -4,6 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -23,7 +27,10 @@ import com.valentinesgarage.util.Resource
 @Composable
 fun ProfileScreen(
     authViewModel: AuthViewModel,
-    onLogout: () -> Unit
+    onNavigateToMyActivity: () -> Unit,
+    onShowSnackbar: suspend (String) -> Unit = {},
+    onLogout: () -> Unit,
+    innerPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val user by authViewModel.currentUser.observeAsState()
     val updateState by authViewModel.updateProfileState.observeAsState()
@@ -33,30 +40,32 @@ fun ProfileScreen(
     var phone by remember(user) { mutableStateOf(user?.phone ?: "") }
     var bio by remember(user) { mutableStateOf(user?.bio ?: "") }
 
-    LaunchedEffect(Unit) {
-        authViewModel.loadCurrentUser()
+    LaunchedEffect(updateState) {
+        if (updateState is Resource.Success) {
+            onShowSnackbar("Profile updated successfully!")
+        }
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Profile", color = Color.White) },
-                actions = {
+        modifier = Modifier.padding(innerPadding),
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
                     if (isEditing) {
-                        TextButton(onClick = { 
-                            authViewModel.updateProfile(name, phone, bio)
-                            isEditing = false
-                        }) {
-                            Text("SAVE", color = Color.White, fontWeight = FontWeight.Bold)
-                        }
+                        authViewModel.updateProfile(name, phone, bio)
+                        isEditing = false
                     } else {
-                        TextButton(onClick = { isEditing = true }) {
-                            Text("EDIT", color = Color.White, fontWeight = FontWeight.Bold)
-                        }
+                        isEditing = true
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = Color.White
+            ) {
+                Icon(
+                    if (isEditing) Icons.Default.Save else Icons.Default.Edit,
+                    contentDescription = if (isEditing) "Save Profile" else "Edit Profile"
+                )
+            }
         }
     ) { padding ->
         Column(
@@ -140,6 +149,19 @@ fun ProfileScreen(
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
+                    }
+
+                    if (it.role == "MECHANIC") {
+                        OutlinedButton(
+                            onClick = onNavigateToMyActivity,
+                            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary)
+                        ) {
+                            Icon(Icons.Default.History, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("MY ACTIVITY", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

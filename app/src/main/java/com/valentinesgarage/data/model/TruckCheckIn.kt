@@ -23,7 +23,7 @@ data class TruckCheckIn(
     // Check-out fields — null until the vehicle is checked out
     val checkOutKm: Long? = null,
     val checkOutFuelLevel: String? = null,
-    val checkOutNotes: String = "",
+    val checkOutNotes: String? = "",
     val checkOutTime: Timestamp? = null,
 
     // KM analysis — populated on check-out
