@@ -17,4 +17,5 @@ sealed class Screen(val route: String) {
     object KmHistory : Screen("km_history/{plate}") {
         fun createRoute(plate: String) = "km_history/$plate"
     }
+    object EmployeeReport : Screen("employee_report")
 }
