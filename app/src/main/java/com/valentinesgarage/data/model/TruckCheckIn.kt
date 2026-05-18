@@ -20,6 +20,9 @@ data class TruckCheckIn(
     val checkedInByName: String = "",
     val status: String = "PENDING",
 
+    /** Firebase Storage download URLs for condition photos captured at check-in. */
+    val photoUris: List<String> = emptyList(),
+
     // Check-out fields — null until the vehicle is checked out
     val checkOutKm: Long? = null,
     val checkOutFuelLevel: String? = null,

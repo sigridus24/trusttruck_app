@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.valentinesgarage.app-mergeDebugResources-73:/values-v22/values-v22.xml",
+            "outputFile": "com.valentinesgarage-mergeDebugResources-76:/values-v22/values-v22.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\Sigridus\\.gradle\\caches\\9.3.1\\transforms\\15654250f8e7c2905d310a57caedb153\\workspace\\transformed\\appcompat-1.6.1\\res\\values-v22\\values-v22.xml",
+                    "source": "C:\\Users\\raini\\.gradle\\caches\\9.4.1\\transforms\\9be35ed2da532372fc2af3df6ffb52cd\\transformed\\appcompat-1.6.1\\res\\values-v22\\values-v22.xml",
                     "from": {
                         "startLines": "2,3,4,9",
                         "startColumns": "4,4,4,4",

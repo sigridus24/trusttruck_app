@@ -8,7 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,7 +34,11 @@ import com.valentinesgarage.util.shimmerEffect
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val cardDateFormat = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault())
+private val cardDateFormat = SimpleDateFormat("dd MMM yyyy  HH:mm", Locale.getDefault())
+
+// Consistent animation spec used across the entire screen — 350ms FastOutSlowIn
+private val screenEasing = FastOutSlowInEasing
+private val standardTween = tween<Float>(350, easing = screenEasing)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,18 +50,18 @@ fun DashboardScreen(
     onNavigateToCheckOut: (String) -> Unit
 ) {
     val checkInsState by truckViewModel.checkIns.collectAsStateWithLifecycle()
-    val user by authViewModel.currentUser.collectAsStateWithLifecycle()
-    var plateSearch by remember { mutableStateOf("") }
+    val user          by authViewModel.currentUser.collectAsStateWithLifecycle()
+    var plateSearch   by remember { mutableStateOf("") }
     var isSearchFocused by remember { mutableStateOf(false) }
-    
+
     val isAdmin by remember(user) { derivedStateOf { user?.role == "ADMIN" } }
-    
+
+    // Once Room delivers data, hasReceivedData stays true — shimmer only shows on cold start
     var hasReceivedData by remember { mutableStateOf(false) }
-    
-    val checkIns = when (val state = checkInsState) {
+    val checkIns = when (val s = checkInsState) {
         is Resource.Success -> {
-            if (state.data.isNotEmpty()) hasReceivedData = true
-            state.data
+            if (s.data.isNotEmpty()) hasReceivedData = true
+            s.data
         }
         else -> emptyList()
     }
@@ -71,7 +75,11 @@ fun DashboardScreen(
     Scaffold(
         containerColor = Color.Transparent,
         floatingActionButton = {
-            if (isAdmin) {
+            AnimatedVisibility(
+                visible = isAdmin,
+                enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(300)),
+                exit  = scaleOut() + fadeOut(tween(200))
+            ) {
                 FloatingActionButton(
                     onClick = onNavigateToCheckIn,
                     containerColor = MaterialTheme.colorScheme.secondary,
@@ -88,6 +96,7 @@ fun DashboardScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
+            // ── Search bar ─────────────────────────────────────────────────
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -118,71 +127,82 @@ fun DashboardScreen(
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Transparent,
+                        focusedBorderColor   = Color.Transparent,
                         unfocusedBorderColor = Color.Transparent
                     )
                 )
             }
 
+            // ── Content ────────────────────────────────────────────────────
             Box(modifier = Modifier.weight(1f)) {
-                if (checkInsState is Resource.Error) {
-                    Text(
-                        text = (checkInsState as Resource.Error).message,
-                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                } else if (checkIns.isEmpty() && !hasReceivedData) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        repeat(5) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(120.dp)
-                                    .shimmerEffect()
-                            )
+                when {
+                    checkInsState is Resource.Error -> {
+                        Text(
+                            text = (checkInsState as Resource.Error).message,
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(16.dp),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    // Shimmer only on the very first load (before Room has any data)
+                    checkIns.isEmpty() && !hasReceivedData -> {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            repeat(5) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(120.dp)
+                                        .shimmerEffect()
+                                )
+                            }
                         }
                     }
-                } else if (checkIns.isEmpty()) {
-                    Text(
-                        text = if (plateSearch.isNotEmpty()) "No trucks matching \"$plateSearch\""
-                               else "No vehicles checked in",
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 80.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        itemsIndexed(
-                            items = checkIns,
-                            key = { _, item -> item.id },
-                            contentType = { _, _ -> "checkin_card" }
-                        ) { index, item ->
+
+                    checkIns.isEmpty() -> {
+                        Text(
+                            text = if (plateSearch.isNotEmpty()) "No trucks matching \"$plateSearch\""
+                                   else "No vehicles checked in",
+                            modifier = Modifier.align(Alignment.Center),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    else -> {
+                        // ── Card list — Room data arrives instantly, no stagger needed ──
+                        LazyColumn(
+                            contentPadding = PaddingValues(
+                                start = 12.dp, end = 12.dp, bottom = 80.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             @OptIn(ExperimentalFoundationApi::class)
-                            Column(modifier = Modifier.animateItemPlacement()) {
-                                AnimatedVisibility(
-                                    visible = true,
-                                    enter = slideInVertically(
-                                        initialOffsetY = { 50 },
+                            itemsIndexed(
+                                items = checkIns,
+                                key = { _, item -> item.id },
+                                contentType = { _, _ -> "checkin_card" }
+                            ) { _, item ->
+                                CheckInCard(
+                                    modifier = Modifier.animateItemPlacement(
                                         animationSpec = spring(
                                             dampingRatio = Spring.DampingRatioMediumBouncy,
                                             stiffness = Spring.StiffnessLow
                                         )
-                                    ) + fadeIn(animationSpec = tween(300, delayMillis = index * 50))
-                                ) {
-                                    CheckInCard(
-                                        item = item,
-                                        isAdmin = isAdmin,
-                                        onClick = { onNavigateToService(item.id, item.truckPlate) },
-                                        onCheckOutClick = { onNavigateToCheckOut(item.id) }
-                                    )
-                                }
+                                    ),
+                                    item = item,
+                                    isAdmin = isAdmin,
+                                    onClick = { 
+                                        truckViewModel.getCheckInById(item.id)
+                                        onNavigateToService(item.id, item.truckPlate) 
+                                    },
+                                    onCheckOutClick = { onNavigateToCheckOut(item.id) }
+                                )
                             }
                         }
                     }
@@ -200,6 +220,8 @@ fun CheckInCard(
     onClick: () -> Unit,
     onCheckOutClick: () -> Unit
 ) {
+    val isCheckedOut = item.status == "CHECKED_OUT"
+
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
@@ -207,7 +229,7 @@ fun CheckInCard(
         colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp,
-            pressedElevation = 4.dp
+            pressedElevation  = 6.dp
         ),
         shape = MaterialTheme.shapes.large
     ) {
@@ -227,7 +249,7 @@ fun CheckInCard(
                 StatusChip(status = item.status)
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = "${item.make} ${item.model}".trim().ifBlank { "Unknown Vehicle" },
@@ -236,7 +258,7 @@ fun CheckInCard(
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(Modifier.height(6.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
@@ -251,9 +273,30 @@ fun CheckInCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            // Photo count indicator
+            if (item.photoUris.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        Icons.Default.CameraAlt,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f),
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        "${item.photoUris.size} photo${if (item.photoUris.size != 1) "s" else ""}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -266,7 +309,12 @@ fun CheckInCard(
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
                 )
 
-                if (isAdmin && item.status != "CHECKED_OUT") {
+                // Check-out button only for admins on non-checked-out cards
+                AnimatedVisibility(
+                    visible = isAdmin && !isCheckedOut,
+                    enter = fadeIn(tween(250)) + expandHorizontally(),
+                    exit  = fadeOut(tween(200)) + shrinkHorizontally()
+                ) {
                     Button(
                         onClick = onCheckOutClick,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
@@ -274,7 +322,7 @@ fun CheckInCard(
                         shape = MaterialTheme.shapes.small,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
-                            contentColor = MaterialTheme.colorScheme.secondary
+                            contentColor   = MaterialTheme.colorScheme.secondary
                         ),
                         elevation = null
                     ) {
@@ -291,29 +339,26 @@ fun CheckInCard(
 }
 
 private fun statusLabel(status: String) = when (status) {
-    "PENDING"       -> "Pending"
-    "IN_PROGRESS"   -> "In Progress"
-    "COMPLETE"      -> "Complete"
-    "AWAITING_PARTS"-> "Awaiting Parts"
-    "CHECKED_OUT"   -> "Checked Out"
-    else            -> status
+    "PENDING"        -> "Pending"
+    "IN_PROGRESS"    -> "In Progress"
+    "COMPLETE"       -> "Complete"
+    "AWAITING_PARTS" -> "Awaiting Parts"
+    "CHECKED_OUT"    -> "Checked Out"
+    else             -> status
 }
 
 @Composable
 fun StatusChip(status: String) {
     val (bg, fg) = when (status) {
-        "PENDING"        -> OrangePale      to MaterialTheme.colorScheme.primary
-        "IN_PROGRESS"    -> NavyPale        to MaterialTheme.colorScheme.primary
-        "COMPLETE"       -> SuccessPale     to MaterialTheme.colorScheme.primary
-        "AWAITING_PARTS" -> ErrorPale       to MaterialTheme.colorScheme.primary
+        "PENDING"        -> OrangePale       to MaterialTheme.colorScheme.primary
+        "IN_PROGRESS"    -> NavyPale         to MaterialTheme.colorScheme.primary
+        "COMPLETE"       -> SuccessPale      to MaterialTheme.colorScheme.primary
+        "AWAITING_PARTS" -> ErrorPale        to MaterialTheme.colorScheme.primary
         "CHECKED_OUT"    -> Color(0xFFE0E0E0) to MaterialTheme.colorScheme.primary
         else             -> MaterialTheme.colorScheme.primary to Color.White
     }
 
-    Surface(
-        color = bg,
-        shape = MaterialTheme.shapes.small
-    ) {
+    Surface(color = bg, shape = MaterialTheme.shapes.small) {
         Text(
             text = statusLabel(status),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),

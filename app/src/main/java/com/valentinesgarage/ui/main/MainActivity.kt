@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -52,8 +53,12 @@ class MainActivity : ComponentActivity() {
     private val truckViewModel: TruckViewModel by viewModels {
         object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val app = application as com.valentinesgarage.ValentinesGarageApp
                 @Suppress("UNCHECKED_CAST")
-                return TruckViewModel(TruckRepository()) as T
+                return TruckViewModel(
+                    TruckRepository(app.database),
+                    com.valentinesgarage.data.repository.PhotoRepository()
+                ) as T
             }
         }
     }
@@ -91,8 +96,14 @@ class MainActivity : ComponentActivity() {
                         
                         AnimatedVisibility(
                             visible = !isAuth,
-                            enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
-                            exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+                            enter = slideInVertically(
+                                initialOffsetY = { -it },
+                                animationSpec = tween(350, easing = FastOutSlowInEasing)
+                            ) + fadeIn(tween(350, easing = FastOutSlowInEasing)),
+                            exit = slideOutVertically(
+                                targetOffsetY = { -it },
+                                animationSpec = tween(250, easing = FastOutSlowInEasing)
+                            ) + fadeOut(tween(250, easing = FastOutSlowInEasing))
                         ) {
                             val title = when {
                                 currentRoute == Screen.Dashboard.route -> "Dashboard"
@@ -159,12 +170,12 @@ class MainActivity : ComponentActivity() {
                             visible = showBottomBar,
                             enter = slideInVertically(
                                 initialOffsetY = { it },
-                                animationSpec = tween(220)
-                            ) + fadeIn(animationSpec = tween(180)),
+                                animationSpec = tween(350, easing = FastOutSlowInEasing)
+                            ) + fadeIn(tween(280, easing = FastOutSlowInEasing)),
                             exit = slideOutVertically(
                                 targetOffsetY = { it },
-                                animationSpec = tween(200)
-                            ) + fadeOut(animationSpec = tween(150))
+                                animationSpec = tween(250, easing = FastOutSlowInEasing)
+                            ) + fadeOut(tween(200, easing = FastOutSlowInEasing))
                         ) {
                             NavigationBar(
                                 containerColor = MaterialTheme.colorScheme.primary,
