@@ -69,7 +69,7 @@ class TruckRepository(private val db: AppDatabase) {
                 } ?: emptyList()
 
                 syncScope.launch {
-                    db.checkInDao().insertAll(models.map { CheckInEntity.fromModel(it) })
+                    db.checkInDao().syncCheckIns(models.map { CheckInEntity.fromModel(it) })
                     trySend(Resource.Success(Unit))
                 }
             }
@@ -77,13 +77,12 @@ class TruckRepository(private val db: AppDatabase) {
     }
 
     /**
-     * Starts a Firestore snapshot listener for tasks of a specific check-in,
+     * Starts a Firestore snapshot listener for all tasks globally,
      * writing changes directly into Room.
      */
-    fun startTaskSync(checkInId: String): Flow<Resource<Unit>> = callbackFlow {
+    fun startTaskSync(): Flow<Resource<Unit>> = callbackFlow {
         trySend(Resource.Loading)
         val listener = tasksRef
-            .whereEqualTo("checkInId", checkInId)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
                     Timber.e(err, "Task sync error")
@@ -94,7 +93,7 @@ class TruckRepository(private val db: AppDatabase) {
                 } ?: emptyList()
 
                 syncScope.launch {
-                    db.serviceTaskDao().insertAll(tasks.map { ServiceTaskEntity.fromModel(it) })
+                    db.serviceTaskDao().syncTasks(tasks.map { ServiceTaskEntity.fromModel(it) })
                     trySend(Resource.Success(Unit))
                 }
             }
@@ -322,25 +321,16 @@ class TruckRepository(private val db: AppDatabase) {
 
     suspend fun getFilteredCheckIns(params: FilterParams): Resource<List<TruckCheckIn>> {
         return try {
-            var query: Query = checkInsRef.orderBy("checkInTime", Query.Direction.DESCENDING)
-            params.startDate?.let { query = query.whereGreaterThanOrEqualTo("checkInTime", it) }
-            params.endDate?.let { query = query.whereLessThanOrEqualTo("checkInTime", it) }
-            if (!params.plate.isNullOrBlank()) {
-                query = query.whereEqualTo("truckPlate", params.plate.uppercase())
-            }
-            if (!params.employeeId.isNullOrBlank()) {
-                query = query.whereEqualTo("checkedInBy", params.employeeId)
-            }
-            val snap = query.get().await()
-            val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
-            Resource.Success(list)
-        } catch (e: FirebaseFirestoreException) {
-            Timber.e(e)
-            if (e.code == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
-                Resource.Error("Index required! Check Logcat for the URL to create a composite index for this filter.")
+            val entities = if (!params.plate.isNullOrBlank()) {
+                db.checkInDao().searchByPlateOnce(params.plate)
             } else {
-                Resource.Error(e.message ?: "Database error")
+                db.checkInDao().getAllCheckInsOnce()
             }
+            var list = entities.map { it.toModel() }
+            params.startDate?.let { start -> list = list.filter { it.checkInTime >= start } }
+            params.endDate?.let { end -> list = list.filter { it.checkInTime <= end } }
+            params.employeeId?.let { empId -> list = list.filter { it.checkedInBy == empId } }
+            Resource.Success(list)
         } catch (e: Exception) {
             Timber.e(e)
             Resource.Error(e.message ?: "Failed to filter check-ins")
@@ -360,10 +350,7 @@ class TruckRepository(private val db: AppDatabase) {
 
     suspend fun getAllCheckIns(): Resource<List<TruckCheckIn>> {
         return try {
-            val snap = checkInsRef
-                .orderBy("checkInTime", Query.Direction.DESCENDING)
-                .get().await()
-            val list = snap.documents.mapNotNull { it.toObject(TruckCheckIn::class.java) }
+            val list = db.checkInDao().getAllCheckInsOnce().map { it.toModel() }
             Resource.Success(list)
         } catch (e: Exception) { Resource.Error(e.message ?: "Error") }
     }

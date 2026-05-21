@@ -11,7 +11,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -27,6 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,6 +92,10 @@ class MainActivity : ComponentActivity() {
                 val showBottomBar = currentDestination?.route in topLevelRoutes
 
                 Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                    containerColor = Color.Transparent,
                     topBar = {
                         val currentRoute = currentDestination?.route
                         val isTopLevel = currentRoute in topLevelRoutes
@@ -105,34 +112,65 @@ class MainActivity : ComponentActivity() {
                                 animationSpec = tween(250, easing = FastOutSlowInEasing)
                             ) + fadeOut(tween(250, easing = FastOutSlowInEasing))
                         ) {
-                            val title = when {
-                                currentRoute == Screen.Dashboard.route -> "Dashboard"
-                                currentRoute == Screen.Reports.route -> "Reports"
-                                currentRoute == Screen.Profile.route -> "Profile"
-                                currentRoute == Screen.CheckIn.route -> "Check-In Truck"
-                                currentRoute?.startsWith("service") == true -> {
-                                    val plate = navBackStackEntry?.arguments?.getString("truckPlate") ?: ""
-                                    if (plate.isNotEmpty()) "Service: $plate" else "Service"
-                                }
-                                currentRoute?.startsWith("check_out") == true -> "Check-Out"
-                                currentRoute == Screen.EmployeeReport.route -> "Employee Activity"
-                                currentRoute?.startsWith("km_history") == true -> "KM History"
-                                currentRoute == Screen.Register.route -> "Register Mechanic"
-                                else -> "TrustTruck"
-                            }
-
                             @OptIn(ExperimentalMaterial3Api::class)
                             TopAppBar(
                                 title = {
+                                    val topLevelSet = remember { topLevelRoutes.toSet() }
+                                    val density = androidx.compose.ui.platform.LocalDensity.current
+                                    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+                                    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.roundToPx() }
                                     androidx.compose.animation.AnimatedContent(
-                                        targetState = title,
+                                        targetState = navBackStackEntry,
                                         transitionSpec = {
-                                            fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                                            val initialRoute = initialState?.destination?.route
+                                            val targetRoute = targetState?.destination?.route
+                                            val isInitialTop = initialRoute in topLevelSet
+                                            val isTargetTop = targetRoute in topLevelSet
+
+                                            if (isInitialTop && isTargetTop) {
+                                                fadeIn(animationSpec = tween(350, easing = FastOutSlowInEasing)) togetherWith
+                                                    fadeOut(animationSpec = tween(250, easing = FastOutSlowInEasing))
+                                            } else {
+                                                val backStackList = navController.currentBackStack.value
+                                                val initialIndex = backStackList.indexOf(initialState)
+                                                val targetIndex = backStackList.indexOf(targetState)
+                                                val isPop = if (initialIndex != -1 && targetIndex != -1) {
+                                                    targetIndex < initialIndex
+                                                } else {
+                                                    initialState != null && !backStackList.contains(initialState)
+                                                }
+
+                                                if (isPop) {
+                                                    // Pop transition (slide right)
+                                                    (slideInHorizontally(animationSpec = tween(350, easing = FastOutSlowInEasing)) { -screenWidthPx / 4 } + fadeIn(tween(350, easing = FastOutSlowInEasing)))
+                                                        .togetherWith(slideOutHorizontally(animationSpec = tween(350, easing = FastOutSlowInEasing)) { screenWidthPx } + fadeOut(tween(250, easing = FastOutSlowInEasing)))
+                                                } else {
+                                                    // Push transition (slide left)
+                                                    (slideInHorizontally(animationSpec = tween(350, easing = FastOutSlowInEasing)) { screenWidthPx } + fadeIn(tween(350, easing = FastOutSlowInEasing)))
+                                                        .togetherWith(slideOutHorizontally(animationSpec = tween(350, easing = FastOutSlowInEasing)) { -screenWidthPx / 4 } + fadeOut(tween(250, easing = FastOutSlowInEasing)))
+                                                }
+                                            }
                                         },
                                         label = "title_transition"
-                                    ) { targetTitle ->
+                                    ) { entry ->
+                                        val route = entry?.destination?.route
+                                        val titleText = when {
+                                            route == Screen.Dashboard.route -> "Dashboard"
+                                            route == Screen.Reports.route -> "Reports"
+                                            route == Screen.Profile.route -> "Profile"
+                                            route == Screen.CheckIn.route -> "Check-In Truck"
+                                            route?.startsWith("service") == true -> {
+                                                val plate = entry.arguments?.getString("truckPlate") ?: ""
+                                                if (plate.isNotEmpty()) "Service: $plate" else "Service"
+                                            }
+                                            route?.startsWith("check_out") == true -> "Check-Out"
+                                            route == Screen.EmployeeReport.route -> "Employee Activity"
+                                            route?.startsWith("km_history") == true -> "KM History"
+                                            route == Screen.Register.route -> "Register Mechanic"
+                                            else -> "TrustTruck"
+                                        }
                                         Text(
-                                            text = targetTitle,
+                                            text = titleText,
                                             color = Color.White,
                                             fontWeight = FontWeight.ExtraBold
                                         )
@@ -161,7 +199,10 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 },
-                                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.90f),
+                                    scrolledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.90f)
+                                )
                             )
                         }
                     },
@@ -178,7 +219,7 @@ class MainActivity : ComponentActivity() {
                             ) + fadeOut(tween(200, easing = FastOutSlowInEasing))
                         ) {
                             NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.90f),
                                 contentColor   = Color.White,
                                 tonalElevation = Dp.Unspecified
                             ) {
@@ -236,11 +277,12 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         NavGraph(
                             navController  = navController,
                             authViewModel  = authViewModel,
-                            truckViewModel = truckViewModel
+                            truckViewModel = truckViewModel,
+                            contentPadding = innerPadding
                         )
                     }
                 }

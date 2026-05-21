@@ -35,7 +35,8 @@ private val employeeDateFormat = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.ge
 @Composable
 fun EmployeeReportScreen(
     truckViewModel: TruckViewModel,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val reportState by truckViewModel.reportData.collectAsStateWithLifecycle()
     val user by authViewModel.currentUser.collectAsStateWithLifecycle()
@@ -45,7 +46,7 @@ fun EmployeeReportScreen(
         authViewModel.loadCurrentUser()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         when (val state = reportState) {
             is Resource.Loading -> Box(modifier = Modifier.fillMaxSize()) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.secondary)
@@ -77,7 +78,12 @@ fun EmployeeReportScreen(
                         .toSortedMap()
 
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            top = 16.dp,
+                            end = 16.dp,
+                            bottom = 16.dp + contentPadding.calculateBottomPadding()
+                        ),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         item {

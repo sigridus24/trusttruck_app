@@ -3,6 +3,11 @@ package com.valentinesgarage.ui.main
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -39,7 +44,8 @@ fun NavGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel,
     truckViewModel: TruckViewModel,
-    startDestination: String = Screen.Login.route
+    startDestination: String = Screen.Login.route,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     NavHost(
         navController    = navController,
@@ -121,7 +127,8 @@ fun NavGraph(
                 },
                 onNavigateToCheckOut = { id ->
                     navController.navigate(Screen.CheckOut.createRoute(id))
-                }
+                },
+                contentPadding       = contentPadding
             )
         }
 
@@ -129,7 +136,8 @@ fun NavGraph(
             CheckInScreen(
                 truckViewModel = truckViewModel,
                 authViewModel  = authViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                contentPadding = contentPadding
             )
         }
 
@@ -146,7 +154,8 @@ fun NavGraph(
                 checkInId      = checkInId,
                 truckPlate     = truckPlate,
                 truckViewModel = truckViewModel,
-                authViewModel  = authViewModel
+                authViewModel  = authViewModel,
+                contentPadding = contentPadding
             )
         }
 
@@ -160,12 +169,16 @@ fun NavGraph(
             CheckOutScreen(
                 jobCardId      = jobCardId,
                 truckViewModel = truckViewModel,
-                authViewModel  = authViewModel
+                authViewModel  = authViewModel,
+                contentPadding = contentPadding
             )
         }
 
         composable(Screen.Reports.route) {
-            ReportsScreen(truckViewModel = truckViewModel)
+            ReportsScreen(
+                truckViewModel = truckViewModel,
+                contentPadding = contentPadding
+            )
         }
 
         composable(
@@ -177,7 +190,8 @@ fun NavGraph(
             val plate = backStackEntry.arguments?.getString("plate") ?: ""
             KmHistoryScreen(
                 initialPlate   = plate,
-                truckViewModel = truckViewModel
+                truckViewModel = truckViewModel,
+                contentPadding = contentPadding
             )
         }
 
@@ -192,14 +206,16 @@ fun NavGraph(
                 },
                 onNavigateToMyActivity = {
                     navController.navigate(Screen.EmployeeReport.route)
-                }
+                },
+                contentPadding = contentPadding
             )
         }
 
         composable(Screen.EmployeeReport.route) {
             EmployeeReportScreen(
                 truckViewModel = truckViewModel,
-                authViewModel  = authViewModel
+                authViewModel  = authViewModel,
+                contentPadding = contentPadding
             )
         }
     }

@@ -27,11 +27,19 @@ class TruckViewModel(
         viewModelScope.launch {
             repository.startCheckInSync().collect { _syncState.value = it }
         }
+        viewModelScope.launch {
+            repository.startTaskSync().collect { /* keeps global task sync alive */ }
+        }
     }
 
     // ── Check-In ──────────────────────────────────────────────────────────────
     private val _checkInState = MutableStateFlow<Resource<String>?>(null)
     val checkInState: StateFlow<Resource<String>?> = _checkInState.asStateFlow()
+
+    fun resetCheckInState() {
+        _checkInState.value = null
+        _lookupState.value = null
+    }
 
     /**
      * Checks in a truck. If [photoUris] is non-empty, uploads the photos to
@@ -59,15 +67,6 @@ class TruckViewModel(
 
     // ── Task Sync ─────────────────────────────────────────────────────────────
     private val _currentCheckInId = MutableStateFlow<String?>(null)
-
-    /** Call when navigating to a service screen to begin syncing its tasks. */
-    fun startSyncingTasksFor(checkInId: String) {
-        if (_currentCheckInId.value == checkInId) return
-        _currentCheckInId.value = checkInId
-        viewModelScope.launch {
-            repository.startTaskSync(checkInId).collect { /* keeps sync alive */ }
-        }
-    }
 
     // ── Live data streams (Room-backed) ───────────────────────────────────────
     private val _filterParams = MutableStateFlow(FilterParams())
@@ -112,8 +111,12 @@ class TruckViewModel(
     private val _checkOutState = MutableStateFlow<Resource<Unit>?>(null)
     val checkOutState: StateFlow<Resource<Unit>?> = _checkOutState.asStateFlow()
 
+    fun resetCheckOutState() {
+        _checkOutState.value = null
+    }
+
     fun getCheckInById(id: String) {
-        startSyncingTasksFor(id)
+        _currentCheckInId.value = id
     }
 
     fun updateCheckOut(

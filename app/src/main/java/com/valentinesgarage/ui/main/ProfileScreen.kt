@@ -35,7 +35,8 @@ import com.valentinesgarage.util.Resource
 fun ProfileScreen(
     authViewModel: AuthViewModel,
     onLogout: () -> Unit,
-    onNavigateToMyActivity: () -> Unit
+    onNavigateToMyActivity: () -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val user by authViewModel.currentUser.collectAsStateWithLifecycle()
     val updateState by authViewModel.updateProfileState.collectAsStateWithLifecycle()
@@ -49,11 +50,12 @@ fun ProfileScreen(
         authViewModel.loadCurrentUser()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = contentPadding.calculateBottomPadding()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -232,7 +234,10 @@ fun ProfileScreen(
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(24.dp),
+                .padding(
+                    end = 24.dp,
+                    bottom = 24.dp + contentPadding.calculateBottomPadding()
+                ),
             containerColor = MaterialTheme.colorScheme.secondary,
             contentColor = Color.White
         ) {

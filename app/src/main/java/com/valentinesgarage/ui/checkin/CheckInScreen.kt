@@ -61,7 +61,8 @@ private const val MAX_PHOTOS = 8
 fun CheckInScreen(
     truckViewModel: TruckViewModel,
     authViewModel: AuthViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var plate         by remember { mutableStateOf("") }
     var make          by remember { mutableStateOf("") }
@@ -128,6 +129,10 @@ fun CheckInScreen(
     val isFormValid = plate.isNotBlank() && driver.isNotBlank() && km.toLongOrNull() != null
     val isAdmin = currentUser?.role == "ADMIN"
 
+    LaunchedEffect(Unit) {
+        truckViewModel.resetCheckInState()
+    }
+
     LaunchedEffect(checkInState) {
         if (checkInState is Resource.Success) {
             scope.launch { snackbarHostState.showSnackbar("Truck checked in successfully!") }
@@ -144,6 +149,7 @@ fun CheckInScreen(
     }
 
     Scaffold(
+        modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             AnimatedVisibility(
@@ -153,6 +159,7 @@ fun CheckInScreen(
             ) {
                 FloatingActionButton(
                     onClick = { showAddTaskDialog = true },
+                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = Color.White
                 ) { Icon(Icons.Default.Add, contentDescription = "Add custom task") }
@@ -161,7 +168,15 @@ fun CheckInScreen(
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 20.dp,
+                        top = 20.dp,
+                        end = 20.dp,
+                        bottom = 20.dp + contentPadding.calculateBottomPadding()
+                    ),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 if (!isAdmin) {

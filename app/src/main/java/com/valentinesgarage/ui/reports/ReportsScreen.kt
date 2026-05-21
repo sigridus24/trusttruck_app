@@ -38,7 +38,8 @@ private val reportCardDateFormat = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportsScreen(
-    truckViewModel: TruckViewModel
+    truckViewModel: TruckViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var plateSearch   by remember { mutableStateOf("") }
     var startDateText by remember { mutableStateOf("") }
@@ -63,7 +64,7 @@ fun ReportsScreen(
         else -> emptyList()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         Column(modifier = Modifier.fillMaxSize()) {
 
             Card(
@@ -257,7 +258,12 @@ fun ReportsScreen(
                             )
                         } else {
                             LazyColumn(
-                                contentPadding = PaddingValues(12.dp),
+                                contentPadding = PaddingValues(
+                                    start = 12.dp,
+                                    top = 12.dp,
+                                    end = 12.dp,
+                                    bottom = 12.dp + contentPadding.calculateBottomPadding()
+                                ),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 itemsIndexed(

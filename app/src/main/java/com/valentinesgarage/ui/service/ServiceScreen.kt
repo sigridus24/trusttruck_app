@@ -28,12 +28,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.valentinesgarage.data.model.ServiceTask
 import com.valentinesgarage.data.model.TruckCheckIn
+import com.valentinesgarage.ui.theme.NavyPale
 import com.valentinesgarage.ui.theme.OrangePale
 import com.valentinesgarage.ui.theme.SuccessPale
+import com.valentinesgarage.ui.theme.WarmPearl
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
+import com.valentinesgarage.util.shimmerEffect
+import com.valentinesgarage.util.bouncingClickable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,19 +48,43 @@ fun ServiceScreen(
     checkInId: String,
     truckPlate: String,
     truckViewModel: TruckViewModel,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-    val tasks by truckViewModel.getTasksForCheckIn(checkInId).collectAsStateWithLifecycle(emptyList())
+    val tasks by remember(checkInId) {
+        truckViewModel.getTasksForCheckIn(checkInId)
+    }.collectAsStateWithLifecycle(emptyList())
     val singleCheckInRes by truckViewModel.singleCheckIn.collectAsStateWithLifecycle()
     val user by authViewModel.currentUser.collectAsStateWithLifecycle()
     val addTaskState by truckViewModel.addTaskState.collectAsStateWithLifecycle()
 
-    val checkIn = (singleCheckInRes as? Resource.Success)?.data
+    val checkInRes by remember(checkInId, truckViewModel) {
+        combine(
+            truckViewModel.checkIns,
+            truckViewModel.singleCheckIn
+        ) { listRes, singleRes ->
+            if (singleRes is Resource.Success && singleRes.data.id == checkInId) {
+                Resource.Success(singleRes.data)
+            } else if (listRes is Resource.Success) {
+                val found = listRes.data.find { it.id == checkInId }
+                if (found != null) {
+                    Resource.Success(found)
+                } else {
+                    if (singleRes is Resource.Error) Resource.Error(singleRes.message)
+                    else Resource.Loading
+                }
+            } else {
+                if (singleRes is Resource.Error) Resource.Error(singleRes.message)
+                else Resource.Loading
+            }
+        }
+    }.collectAsStateWithLifecycle(Resource.Loading)
+    val checkIn = (checkInRes as? Resource.Success)?.data
     val isCheckedOut = remember(checkIn?.status) { checkIn?.status == "CHECKED_OUT" }
     val showStatusButtons = checkIn != null && !isCheckedOut
 
     val fabPaddingBottom by animateDpAsState(
-        targetValue = if (showStatusButtons) 88.dp else 24.dp,
+        targetValue = if (showStatusButtons) 88.dp + contentPadding.calculateBottomPadding() else 24.dp + contentPadding.calculateBottomPadding(),
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "fab_padding_bottom"
     )
@@ -81,168 +112,229 @@ fun ServiceScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
+    // Dynamic gradient background based on status
+    val status = checkIn?.status ?: "PENDING"
+    val targetBgColor1 = when (status) {
+        "PENDING" -> OrangePale.copy(alpha = 0.45f)
+        "IN_PROGRESS", "AWAITING_PARTS" -> NavyPale.copy(alpha = 0.35f)
+        "COMPLETE" -> SuccessPale.copy(alpha = 0.45f)
+        "CHECKED_OUT" -> Color(0xFFE0E0E0).copy(alpha = 0.25f)
+        else -> WarmPearl
+    }
+    val targetBgColor2 = when (status) {
+        "PENDING", "IN_PROGRESS", "AWAITING_PARTS", "COMPLETE" -> Color.White
+        "CHECKED_OUT" -> WarmPearl
+        else -> Color.White
+    }
 
-            // Loading indicator while syncing
-            AnimatedVisibility(visible = singleCheckInRes is Resource.Loading) {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.secondary
+    val bgColor1 by animateColorAsState(
+        targetValue = targetBgColor1,
+        animationSpec = tween(1000, easing = LinearOutSlowInEasing),
+        label = "bg_color_1"
+    )
+    val bgColor2 by animateColorAsState(
+        targetValue = targetBgColor2,
+        animationSpec = tween(1000, easing = LinearOutSlowInEasing),
+        label = "bg_color_2"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(bgColor1, bgColor2)
                 )
-            }
-
-            // ── Read-only banner ───────────────────────────────────────────
-            AnimatedVisibility(
-                visible = isCheckedOut,
-                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF1B5E20).copy(alpha = 0.1f)
+            )
+    ) {
+        Crossfade(
+            targetState = checkIn,
+            animationSpec = tween(400, easing = FastOutSlowInEasing),
+            label = "content_crossfade"
+        ) { currentCheckIn ->
+            if (currentCheckIn == null) {
+                if (singleCheckInRes is Resource.Error) {
+                    Box(modifier = Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = (singleCheckInRes as Resource.Error).message,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                } else {
+                    Box(modifier = Modifier.padding(contentPadding)) {
+                        ServiceScreenShimmer()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = contentPadding.calculateTopPadding())
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = Color(0xFF2E7D32),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            "This record has been checked out and is read-only",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF2E7D32)
+
+                    // Loading indicator while syncing
+                    AnimatedVisibility(visible = singleCheckInRes is Resource.Loading) {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
-                }
-            }
 
-            // ── Progress bar ───────────────────────────────────────────────
-            if (checkIn != null) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    val done  = tasks.count { it.isCompleted }
-                    val total = tasks.size
-                    val pct   = if (total > 0) done.toFloat() / total.toFloat() else 0f
-
-                    val animatedPct by animateFloatAsState(
-                        targetValue = pct,
-                        animationSpec = remember { tween(600, easing = FastOutSlowInEasing) },
-                        label = "task_progress"
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    // ── Read-only banner ───────────────────────────────────────────
+                    AnimatedVisibility(
+                        visible = isCheckedOut,
+                        enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                        exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
                     ) {
-                        Text(
-                            text = "Progress: $done / $total tasks",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (total > 0) {
-                            Text(
-                                text = "${(pct * 100).toInt()}%",
-                                color = MaterialTheme.colorScheme.secondary,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
-
-                    LinearProgressIndicator(
-                        progress = { animatedPct },
-                        modifier = remember { 
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp)
-                                .height(12.dp) 
-                        },
-                        color = MaterialTheme.colorScheme.secondary,
-                        trackColor = OrangePale,
-                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "Estimated: ${checkIn.estimatedTime.ifBlank { "Not specified" }}",
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                    )
-
-                    // ── Condition photos ───────────────────────────────────
-                    if (checkIn.photoUris.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Condition Photos (${checkIn.photoUris.size})",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF1B5E20).copy(alpha = 0.1f)
                         ) {
-                            items(checkIn.photoUris) { url ->
-                                AsyncImage(
-                                    model = url,
-                                    contentDescription = "Condition photo",
-                                    modifier = Modifier
-                                        .size(80.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { photoViewerUri = url },
-                                    contentScale = ContentScale.Crop
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = Color(0xFF2E7D32),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    "This record has been checked out and is read-only",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF2E7D32)
                                 )
                             }
                         }
                     }
-                }
-            }
 
-            // ── Task list ──────────────────────────────────────────────────
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 80.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = tasks,
-                    key = { it.id },
-                    contentType = { "service_task_card" }
-                ) { task ->
-                    @OptIn(ExperimentalFoundationApi::class)
-                    TaskCard(
-                        modifier = Modifier.animateItemPlacement(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
+                    // ── Progress bar ───────────────────────────────────────────────
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        val done  = tasks.count { it.isCompleted }
+                        val total = tasks.size
+                        val pct   = if (total > 0) done.toFloat() / total.toFloat() else 0f
+
+                        val animatedPct by animateFloatAsState(
+                            targetValue = pct,
+                            animationSpec = remember { tween(600, easing = FastOutSlowInEasing) },
+                            label = "task_progress"
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Progress: $done / $total tasks",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
                             )
-                        ),
-                        task = task,
-                        isReadOnly = isCheckedOut,
-                        onToggle = {
-                            if (!isCheckedOut) {
-                                val updated = task.copy(
-                                    isCompleted = !task.isCompleted,
-                                    completedBy = user?.uid ?: "",
-                                    completedByName = user?.name ?: "Unknown"
+                            if (total > 0) {
+                                Text(
+                                    text = "${(pct * 100).toInt()}%",
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.sp
                                 )
-                                truckViewModel.updateTask(updated)
-                            }
-                        },
-                        onSaveNote = { note ->
-                            if (!isCheckedOut) {
-                                val updated = task.copy(notes = note)
-                                truckViewModel.updateTask(updated)
                             }
                         }
-                    )
+
+                        LinearProgressIndicator(
+                            progress = { animatedPct },
+                            modifier = remember { 
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                                    .height(12.dp) 
+                            },
+                            color = MaterialTheme.colorScheme.secondary,
+                            trackColor = OrangePale,
+                            strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                        )
+
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Estimated: ${currentCheckIn.estimatedTime.ifBlank { "Not specified" }}",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+                        )
+
+                        // ── Condition photos ───────────────────────────────────
+                        if (currentCheckIn.photoUris.isNotEmpty()) {
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                "Condition Photos (${currentCheckIn.photoUris.size})",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(currentCheckIn.photoUris) { url ->
+                                    AsyncImage(
+                                        model = url,
+                                        contentDescription = "Condition photo",
+                                        modifier = Modifier
+                                            .size(80.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .bouncingClickable { photoViewerUri = url },
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // ── Task list ──────────────────────────────────────────────────
+                    val bottomListPadding = remember(showStatusButtons, contentPadding) {
+                        (if (showStatusButtons) 88.dp else 16.dp) + contentPadding.calculateBottomPadding()
+                    }
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = bottomListPadding),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(
+                            items = tasks,
+                            key = { it.id },
+                            contentType = { "service_task_card" }
+                        ) { task ->
+                            @OptIn(ExperimentalFoundationApi::class)
+                            TaskCard(
+                                modifier = Modifier.animateItemPlacement(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    )
+                                ),
+                                task = task,
+                                isReadOnly = isCheckedOut,
+                                onToggle = {
+                                    if (!isCheckedOut) {
+                                        val updated = task.copy(
+                                            isCompleted = !task.isCompleted,
+                                            completedBy = user?.uid ?: "",
+                                            completedByName = user?.name ?: "Unknown"
+                                        )
+                                        truckViewModel.updateTask(updated)
+                                    }
+                                },
+                                onSaveNote = { note ->
+                                    if (!isCheckedOut) {
+                                        val updated = task.copy(notes = note)
+                                        truckViewModel.updateTask(updated)
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -259,18 +351,22 @@ fun ServiceScreen(
                 shadowElevation = 8.dp,
                 color = Color.White
             ) {
-                StatusActionButtons(
-                    status = checkIn?.status ?: "",
-                    onStartWork = { showStartWorkDialog = true },
-                    onAwaitingParts = { showAwaitingPartsDialog = true },
-                    onMarkComplete = { showCompleteDialog = true }
-                )
+                Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
+                    StatusActionButtons(
+                        status = checkIn?.status ?: "",
+                        onStartWork = { showStartWorkDialog = true },
+                        onAwaitingParts = { showAwaitingPartsDialog = true },
+                        onMarkComplete = { showCompleteDialog = true }
+                    )
+                }
             }
         }
 
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = if (showStatusButtons) 88.dp + contentPadding.calculateBottomPadding() else 24.dp + contentPadding.calculateBottomPadding())
         )
 
         // FAB — hidden when checked out
@@ -292,23 +388,50 @@ fun ServiceScreen(
         }
     }
 
-    // ── Full-screen photo viewer ───────────────────────────────────────────
+    // ── Full-screen photo viewer with Custom Spring Scale Transition ─────────
     photoViewerUri?.let { url ->
         Dialog(
             onDismissRequest = { photoViewerUri = null },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
+            var animateIn by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                animateIn = true
+            }
+
+            val scale by animateFloatAsState(
+                targetValue = if (animateIn) 1f else 0.85f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow
+                ),
+                label = "photo_scale"
+            )
+            val alpha by animateFloatAsState(
+                targetValue = if (animateIn) 1f else 0f,
+                animationSpec = tween(300),
+                label = "photo_alpha"
+            )
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .graphicsLayer { this.alpha = alpha }
+                    .background(Color.Black.copy(alpha = 0.9f))
                     .clickable { photoViewerUri = null },
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
                     model = url,
                     contentDescription = "Full-screen condition photo",
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Fit
                 )
                 IconButton(
@@ -433,9 +556,12 @@ fun TaskCard(
     )
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .bouncingClickable(enabled = !isReadOnly) { onToggle() },
         colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -535,6 +661,129 @@ fun StatusActionButtons(
                     onClick = onMarkComplete,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) { Text("MARK COMPLETE", color = Color.White) }
+            }
+        }
+    }
+}
+
+@Composable
+fun ServiceScreenShimmer() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Progress header placeholder
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(150.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmerEffect()
+            )
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmerEffect()
+            )
+        }
+        
+        // Progress bar placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .shimmerEffect()
+        )
+        
+        // Estimated time placeholder
+        Box(
+            modifier = Modifier
+                .width(120.dp)
+                .height(16.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .shimmerEffect()
+        )
+        
+        Spacer(Modifier.height(8.dp))
+        
+        // Photo section placeholder
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                modifier = Modifier
+                    .width(140.dp)
+                    .height(18.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmerEffect()
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) {
+                    Box(
+                        modifier = Modifier
+                            .size(80.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .shimmerEffect()
+                    )
+                }
+            }
+        }
+        
+        Spacer(Modifier.height(8.dp))
+        
+        // Task list placeholders
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(3) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Checkbox placeholder
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .shimmerEffect()
+                            )
+                            // Task description placeholder
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(20.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .shimmerEffect()
+                            )
+                        }
+                        // Note text field placeholder
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .shimmerEffect()
+                        )
+                    }
+                }
             }
         }
     }

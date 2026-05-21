@@ -19,11 +19,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinesgarage.data.model.TruckCheckIn
 import com.valentinesgarage.ui.theme.SuccessPale
 import com.valentinesgarage.ui.viewmodel.AuthViewModel
 import com.valentinesgarage.ui.viewmodel.TruckViewModel
 import com.valentinesgarage.util.Resource
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -34,7 +36,8 @@ private val dateFormat = SimpleDateFormat("dd MMM yyyy  HH:mm", Locale.getDefaul
 fun CheckOutScreen(
     jobCardId: String,
     truckViewModel: TruckViewModel,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var km    by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
@@ -50,6 +53,10 @@ fun CheckOutScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(Unit) {
+        truckViewModel.resetCheckOutState()
+    }
+
     LaunchedEffect(jobCardId) {
         truckViewModel.getCheckInById(jobCardId)
     }
@@ -60,20 +67,46 @@ fun CheckOutScreen(
         }
     }
 
-    val checkIn = (singleCheckInRes as? Resource.Success)?.data
+    val checkInRes by remember(jobCardId, truckViewModel) {
+        combine(
+            truckViewModel.checkIns,
+            truckViewModel.singleCheckIn
+        ) { listRes, singleRes ->
+            if (singleRes is Resource.Success && singleRes.data.id == jobCardId) {
+                Resource.Success(singleRes.data)
+            } else if (listRes is Resource.Success) {
+                val found = listRes.data.find { it.id == jobCardId }
+                if (found != null) {
+                    Resource.Success(found)
+                } else {
+                    if (singleRes is Resource.Error) Resource.Error(singleRes.message)
+                    else Resource.Loading
+                }
+            } else {
+                if (singleRes is Resource.Error) Resource.Error(singleRes.message)
+                else Resource.Loading
+            }
+        }
+    }.collectAsStateWithLifecycle(Resource.Loading)
+    val checkIn = (checkInRes as? Resource.Success)?.data
     val alreadyCheckedOut = checkIn?.status == "CHECKED_OUT"
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(
+                    start = 24.dp,
+                    top = 24.dp,
+                    end = 24.dp,
+                    bottom = 24.dp + contentPadding.calculateBottomPadding()
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             // ── Loading skeleton ─────────────────────────────────────────────
-            if (singleCheckInRes is Resource.Loading) {
+            if (checkIn == null && singleCheckInRes is Resource.Loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = MaterialTheme.colorScheme.secondary
@@ -327,7 +360,9 @@ fun CheckOutScreen(
 
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = contentPadding.calculateBottomPadding())
         )
     }
 }

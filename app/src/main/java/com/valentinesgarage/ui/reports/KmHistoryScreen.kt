@@ -24,7 +24,8 @@ import java.util.*
 @Composable
 fun KmHistoryScreen(
     initialPlate: String = "",
-    truckViewModel: TruckViewModel
+    truckViewModel: TruckViewModel,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var plate by remember { mutableStateOf(initialPlate.uppercase()) }
     val kmHistoryState by truckViewModel.kmHistory.collectAsStateWithLifecycle()
@@ -34,7 +35,7 @@ fun KmHistoryScreen(
         if (initialPlate.isNotBlank()) truckViewModel.loadKmHistory(initialPlate)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,7 +79,10 @@ fun KmHistoryScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
+                        ) {
                             itemsIndexed(visits, key = { _, visit -> visit.id }) { index, visit ->
                                 KmVisitCard(visit = visit, visitNumber = index + 1, sdf = sdf)
                             }

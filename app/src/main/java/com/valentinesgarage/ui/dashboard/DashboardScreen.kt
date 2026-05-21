@@ -47,7 +47,8 @@ fun DashboardScreen(
     authViewModel: AuthViewModel,
     onNavigateToCheckIn: () -> Unit,
     onNavigateToService: (String, String) -> Unit,
-    onNavigateToCheckOut: (String) -> Unit
+    onNavigateToCheckOut: (String) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val checkInsState by truckViewModel.checkIns.collectAsStateWithLifecycle()
     val user          by authViewModel.currentUser.collectAsStateWithLifecycle()
@@ -73,6 +74,7 @@ fun DashboardScreen(
     )
 
     Scaffold(
+        modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
         containerColor = Color.Transparent,
         floatingActionButton = {
             AnimatedVisibility(
@@ -82,6 +84,7 @@ fun DashboardScreen(
             ) {
                 FloatingActionButton(
                     onClick = onNavigateToCheckIn,
+                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = Color.White,
                     elevation = FloatingActionButtonDefaults.elevation(8.dp)
@@ -178,7 +181,9 @@ fun DashboardScreen(
                         // ── Card list — Room data arrives instantly, no stagger needed ──
                         LazyColumn(
                             contentPadding = PaddingValues(
-                                start = 12.dp, end = 12.dp, bottom = 80.dp
+                                start = 12.dp,
+                                end = 12.dp,
+                                bottom = 80.dp + contentPadding.calculateBottomPadding()
                             ),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
